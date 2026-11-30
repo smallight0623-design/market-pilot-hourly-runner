@@ -16,7 +16,7 @@ jobs:
       - name: Download verified candidate
         run: node bootstrap.mjs
         env:
-          APPROVED_PACKAGE_SHA: fa00e7537ad729dd4452c3154908a0af66a1470c1e1e16e2b4db5de90cbb9b3c
+          APPROVED_PACKAGE_SHA: 1ce73a194d15221af9b4bf60a9121fc58157c68e5479fa34a704764a1b10bf77
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
@@ -43,3 +43,4 @@ jobs:
           node --test facebook/*.test.mjs > "$RUNNER_TEMP/facebook-health-tests.log" 2>&1 || { tail -100 "$RUNNER_TEMP/facebook-health-tests.log"; exit 1; }
           tail -10 "$RUNNER_TEMP/facebook-health-tests.log"
           node --check facebook/cloud-runner.mjs
+
