@@ -40,7 +40,7 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import {downloadBundle} from './bootstrap.mjs';
-          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'9927c2ec2d2c9ce53303dc52845dbba57d5705aab450f16885e5b0e6225d06e0'},{output:'market-weekly.mjs'});
+          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'ea22c3c95665143643924d199b91d150e41d4eabbfb2440143484bf4fb6c1a59'},{output:'market-weekly.mjs'});
           await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'5ebc41e55ed0be4f6afe311aa559a975c326f351b4fd4ecc72d7024031eeab5a'},{output:'market-plot.py'});
           JS
       - name: Load verified resource reference images
