@@ -8,7 +8,7 @@ on:
         required: false
       mode:
         type: choice
-        options: [scan-preview, capture, preview, preview-publish, delete-preview, publish, refresh, quotes, verify-delivery]
+        options: [scan-preview, capture, preview, preview-publish, delete-preview, publish, refresh, rescan-refresh, quotes, verify-delivery]
         default: scan-preview
         required: true
 permissions:
@@ -40,26 +40,26 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import {downloadBundle} from './bootstrap.mjs';
-          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'9d96ab185a8e057babf7ec5d30903ce9a91a2b43293f4d88fc5330b3076635e6'},{output:'market-weekly.mjs'});
-          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'9cb1d895c2e45964f4ec43bd1b4b032e364ac3df3bc144c983a1ffacf1ae5793'},{output:'market-plot.py'});
+          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'79832664c0e29d32b55f67b11e8795bdca44b1a8b2300074128d0bafc73751d5'},{output:'market-weekly.mjs'});
+          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'60ef22b219af163cdac8838e01fe8d5d97fb25050732c65838bd6be9d4fade2a'},{output:'market-plot.py'});
           JS
       - name: Load verified resource reference images
-        if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish' || inputs.mode == 'refresh'
+        if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish' || (inputs.mode == 'refresh' || inputs.mode == 'rescan-refresh')
         run: |
           node --input-type=module <<'JS'
           import {downloadBundle} from './bootstrap.mjs';
           await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'07e788f1b6594b18fee0ead23c2532dfe868fbfe150b9267907a4118908f2c02'},{output:'market-reference-images.json.gz'});
           JS
       - name: Read completed public catalogue
-        if: inputs.mode == 'scan-preview' || inputs.mode == 'capture'
+        if: inputs.mode == 'scan-preview' || inputs.mode == 'capture' || inputs.mode == 'rescan-refresh'
         run: |
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.64.1
-          node market-weekly.mjs "${{ inputs.mode }}"
+          node market-weekly.mjs "${{ inputs.mode == 'rescan-refresh' && 'rescan' || inputs.mode }}"
       - name: Record research valuation snapshots without source requests
         if: inputs.mode == 'quotes'
         run: node market-weekly.mjs quotes
       - name: Prepare previous Taipei week
-        if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish' || inputs.mode == 'refresh'
+        if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish' || (inputs.mode == 'refresh' || inputs.mode == 'rescan-refresh')
         run: |
           node market-weekly.mjs "${{ inputs.mode == 'preview-publish' && 'prepare-preview' || 'prepare' }}"
           sudo apt-get update -qq > "$RUNNER_TEMP/font-install.log" 2>&1
@@ -69,16 +69,16 @@ jobs:
           import json,subprocess
           with open('market-weekly-report.json') as f:
               report=json.load(f)
-          if report['market']['observationDays']:
+          if report['market']['observationDays'] or report['market'].get('research',{}).get('calendarWeek'):
               subprocess.run(['python','market-plot.py','market-weekly-report.json','market-weekly.png','--market','firstSeen'],check=True)
           PY
       - name: Publish weekly observation report
-        if: inputs.mode == 'publish' || inputs.mode == 'refresh' || inputs.mode == 'preview-publish'
+        if: inputs.mode == 'publish' || (inputs.mode == 'refresh' || inputs.mode == 'rescan-refresh') || inputs.mode == 'preview-publish'
         run: |
-          node market-weekly.mjs "${{ inputs.mode == 'preview-publish' && 'send-preview' || inputs.mode == 'refresh' && 'send-refresh' || 'send' }}" > "$RUNNER_TEMP/report-delivery.json"
+          node market-weekly.mjs "${{ inputs.mode == 'preview-publish' && 'send-preview' || (inputs.mode == 'refresh' || inputs.mode == 'rescan-refresh') && 'send-refresh' || 'send' }}" > "$RUNNER_TEMP/report-delivery.json"
           node verify-report-output.mjs "$RUNNER_TEMP/report-delivery.json"
       - name: Save aggregate preview for review
-        if: inputs.mode == 'preview-publish' || inputs.mode == 'preview'
+        if: inputs.mode == 'preview-publish' || inputs.mode == 'preview' || inputs.mode == 'rescan-refresh'
         uses: actions/upload-artifact@v4
         with:
           name: completed-market-preview
