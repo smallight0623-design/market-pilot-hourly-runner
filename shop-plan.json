@@ -14,5 +14,35 @@
   "after": "c0c4c771e59c2833ad3fb872c620acbf415a0e0e94e76f863329e347066055d5",
   "facebookBefore": "0786d183b74dc110e506065b620b3c213e4b7e14daba4c72f8b56863da18f591",
   "facebookAfter": "2a0cf662bdc18d6de1e8c43323bbad47fd5feeb429ff445c7c3c686138b678b5",
-  "evidenceHash": "0e24378b2b61a08c1408b1d4452b159294a2efd48a5014204f66c4d96b88d122"
+  "evidenceHash": "0e24378b2b61a08c1408b1d4452b159294a2efd48a5014204f66c4d96b88d122",
+  "qualificationRun": "46355851140",
+  "qualificationHead": "62c0b00d0fecc89e136217fc958f0d00bbd73798",
+  "qualifications": {
+    "main": {
+      "status": "verified",
+      "variant": "main",
+      "appHash": "c0c4c771e59c2833ad3fb872c620acbf415a0e0e94e76f863329e347066055d5",
+      "tests": 715,
+      "failed": 0,
+      "reportEvidenceHash": "350c648b7e41ceaae373d3440ad8e4d101ffdef3de74097c192fccfb4901c383",
+      "positiveCases": 1,
+      "negativeCases": 3,
+      "sourceCalls": 0,
+      "modelCalls": 0,
+      "newMessages": 0
+    },
+    "facebook": {
+      "status": "verified",
+      "variant": "facebook",
+      "appHash": "2a0cf662bdc18d6de1e8c43323bbad47fd5feeb429ff445c7c3c686138b678b5",
+      "tests": 179,
+      "failed": 0,
+      "reportEvidenceHash": "1db14e17cb26e49a5f4e258870159153d9ea6f6e7ce77a1d2c3fa72f6f43dbd8",
+      "positiveCases": 1,
+      "negativeCases": 3,
+      "sourceCalls": 0,
+      "modelCalls": 0,
+      "newMessages": 0
+    }
+  }
 }
