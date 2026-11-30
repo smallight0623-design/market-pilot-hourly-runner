@@ -8,7 +8,7 @@ on:
         required: false
       mode:
         type: choice
-        options: [scan-preview, capture, preview, preview-publish, delete-preview, publish, verify-delivery]
+        options: [scan-preview, capture, preview, preview-publish, delete-preview, publish, refresh, verify-delivery]
         default: scan-preview
         required: true
 permissions:
@@ -39,11 +39,11 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import {downloadBundle} from './bootstrap.mjs';
-          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'c5cff58c56e3dc5101ea8b38b914e9e9506892c0edf2a44ea66c58339efb7e4d'},{output:'market-weekly.mjs'});
-          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'81407331a988a5bb151c03eed21b4df91617087dc8297071fd2432531a994e35'},{output:'market-plot.py'});
+          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'9797908249aa04c346e50adf809b1cda146529af4e6f14d551d743bb45e9d179'},{output:'market-weekly.mjs'});
+          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'0a8eb6ab106892d5d8bb9667700910d79fffcbd79eed2127ab8796d409fbf594'},{output:'market-plot.py'});
           JS
       - name: Load verified resource reference images
-        if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish'
+        if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish' || inputs.mode == 'refresh'
         run: |
           node --input-type=module <<'JS'
           import {downloadBundle} from './bootstrap.mjs';
@@ -55,7 +55,7 @@ jobs:
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.64.1
           node market-weekly.mjs "${{ inputs.mode }}"
       - name: Prepare previous Taipei week
-        if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish'
+        if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish' || inputs.mode == 'refresh'
         run: |
           node market-weekly.mjs "${{ inputs.mode == 'preview-publish' && 'prepare-preview' || 'prepare' }}"
           python -m pip install matplotlib==3.10.7 > "$RUNNER_TEMP/plot-install.log" 2>&1
@@ -67,12 +67,12 @@ jobs:
               subprocess.run(['python','market-plot.py','market-weekly-report.json','market-weekly.png','--market','firstSeen'],check=True)
           PY
       - name: Publish weekly observation report
-        if: inputs.mode == 'publish' || inputs.mode == 'preview-publish'
+        if: inputs.mode == 'publish' || inputs.mode == 'refresh' || inputs.mode == 'preview-publish'
         run: |
-          node market-weekly.mjs "${{ inputs.mode == 'preview-publish' && 'send-preview' || 'send' }}" > "$RUNNER_TEMP/report-delivery.json"
+          node market-weekly.mjs "${{ inputs.mode == 'preview-publish' && 'send-preview' || inputs.mode == 'refresh' && 'send-refresh' || 'send' }}" > "$RUNNER_TEMP/report-delivery.json"
           node verify-report-output.mjs "$RUNNER_TEMP/report-delivery.json"
       - name: Save aggregate preview for review
-        if: inputs.mode == 'preview-publish'
+        if: inputs.mode == 'preview-publish' || inputs.mode == 'preview'
         uses: actions/upload-artifact@v4
         with:
           name: completed-market-preview
