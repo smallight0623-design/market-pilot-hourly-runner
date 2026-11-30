@@ -1,10 +1,14 @@
 name: Weekly Facebook activity report
+run-name: report / ${{ inputs.mode || 'scheduled' }} / ${{ inputs.dispatch_id || github.run_id }}
 on:
   schedule:
     - cron: '0 1 * * 1'
     - cron: '20 16 * * *'
   workflow_dispatch:
     inputs:
+      dispatch_id:
+        type: string
+        required: false
       mode:
         type: choice
         options: [preview, publish, refresh]

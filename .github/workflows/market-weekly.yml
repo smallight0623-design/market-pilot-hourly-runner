@@ -1,10 +1,14 @@
 name: 8591 completed account observations
+run-name: report / ${{ inputs.mode || 'scheduled' }} / ${{ inputs.dispatch_id || github.run_id }}
 on:
   schedule:
     - cron: '40 15 * * *'
     - cron: '15 1 * * 1'
   workflow_dispatch:
     inputs:
+      dispatch_id:
+        type: string
+        required: false
       mode:
         type: choice
         options: [scan-preview, capture, preview, preview-publish, delete-preview, publish, verify-delivery]
