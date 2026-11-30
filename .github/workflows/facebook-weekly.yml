@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   report:
-    if: github.event_name == 'workflow_dispatch' || vars.FB_WEEKLY_ENABLED == 'true'
+    if: vars.FB_WEEKLY_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && !startsWith(inputs.dispatch_id, 'report-'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:

@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   market:
-    if: github.event_name == 'workflow_dispatch' || vars.MARKET_WEEKLY_ENABLED == 'true'
+    if: vars.MARKET_WEEKLY_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && !startsWith(inputs.dispatch_id, 'report-'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
