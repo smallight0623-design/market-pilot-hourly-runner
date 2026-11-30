@@ -1,0 +1,14 @@
+{
+  "before": "c0c4c771e59c2833ad3fb872c620acbf415a0e0e94e76f863329e347066055d5",
+  "after": "f5ad89be1f47b9c0081bf55277ed340bc318f6caab5b39f419c0541bc79d78ec",
+  "changed": [
+    "source-identity-recovery.mjs",
+    "source-identity.mjs",
+    "crawl4ai/decode_saved.py",
+    "cloud-state/observed-input.mjs",
+    "cloud-state/worker.mjs",
+    "scrappey/bridge.test.mjs"
+  ],
+  "documentHash": "748cfff07f916e00ebcfe00ea575255fb71fc39c25e9c93ef091322ba0097530",
+  "proofHash": "50b58b18656b86c96efb4f06086a9e0c79ff95f0d741ff3c34f663bf957485c3"
+}
