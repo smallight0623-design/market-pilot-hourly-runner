@@ -40,7 +40,7 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import {downloadBundle} from './bootstrap.mjs';
-          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'79832664c0e29d32b55f67b11e8795bdca44b1a8b2300074128d0bafc73751d5'},{output:'market-weekly.mjs'});
+          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'7f6aa5e9f2f47198036ae458417fa3063e0fbb17162a9dc7b6d70c9e2dd4664d'},{output:'market-weekly.mjs'});
           await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'60ef22b219af163cdac8838e01fe8d5d97fb25050732c65838bd6be9d4fade2a'},{output:'market-plot.py'});
           JS
       - name: Load verified resource reference images
@@ -51,10 +51,15 @@ jobs:
           await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'07e788f1b6594b18fee0ead23c2532dfe868fbfe150b9267907a4118908f2c02'},{output:'market-reference-images.json.gz'});
           JS
       - name: Read completed public catalogue
-        if: inputs.mode == 'scan-preview' || inputs.mode == 'capture' || inputs.mode == 'rescan-refresh'
+        id: completed_capture
+        continue-on-error: ${{ inputs.mode == 'publish' }}
+        if: inputs.mode == 'scan-preview' || inputs.mode == 'capture' || inputs.mode == 'rescan-refresh' || inputs.mode == 'publish'
         run: |
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.64.1
-          node market-weekly.mjs "${{ inputs.mode == 'rescan-refresh' && 'rescan' || inputs.mode }}"
+          node market-weekly.mjs "${{ (inputs.mode == 'rescan-refresh' || inputs.mode == 'publish') && 'rescan' || inputs.mode }}"
+      - name: Mark partial source coverage
+        if: inputs.mode == 'publish' && steps.completed_capture.outcome == 'failure'
+        run: echo 'MARKET_CAPTURE_WARNING=latest_rescan_failed' >> "$GITHUB_ENV"
       - name: Record research valuation snapshots without source requests
         if: inputs.mode == 'quotes'
         run: node market-weekly.mjs quotes
