@@ -8,7 +8,7 @@ on:
         required: false
       mode:
         type: choice
-        options: [scan-preview, capture, preview, preview-publish, delete-preview, publish, refresh, verify-delivery]
+        options: [scan-preview, capture, preview, preview-publish, delete-preview, publish, refresh, quotes, verify-delivery]
         default: scan-preview
         required: true
 permissions:
@@ -20,8 +20,9 @@ jobs:
   market:
     if: vars.MARKET_WEEKLY_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && !startsWith(inputs.dispatch_id, 'report-'))
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
+      AUTO_MARKET_CALIBRATION: ${{ vars.AUTO_MARKET_CALIBRATION }}
       R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
       R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
@@ -39,8 +40,8 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import {downloadBundle} from './bootstrap.mjs';
-          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'9797908249aa04c346e50adf809b1cda146529af4e6f14d551d743bb45e9d179'},{output:'market-weekly.mjs'});
-          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'0a8eb6ab106892d5d8bb9667700910d79fffcbd79eed2127ab8796d409fbf594'},{output:'market-plot.py'});
+          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'9927c2ec2d2c9ce53303dc52845dbba57d5705aab450f16885e5b0e6225d06e0'},{output:'market-weekly.mjs'});
+          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'5ebc41e55ed0be4f6afe311aa559a975c326f351b4fd4ecc72d7024031eeab5a'},{output:'market-plot.py'});
           JS
       - name: Load verified resource reference images
         if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish' || inputs.mode == 'refresh'
@@ -54,10 +55,15 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.64.1
           node market-weekly.mjs "${{ inputs.mode }}"
+      - name: Record research valuation snapshots without source requests
+        if: inputs.mode == 'quotes'
+        run: node market-weekly.mjs quotes
       - name: Prepare previous Taipei week
         if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish' || inputs.mode == 'refresh'
         run: |
           node market-weekly.mjs "${{ inputs.mode == 'preview-publish' && 'prepare-preview' || 'prepare' }}"
+          sudo apt-get update -qq > "$RUNNER_TEMP/font-install.log" 2>&1
+          sudo apt-get install -y fonts-noto-cjk >> "$RUNNER_TEMP/font-install.log" 2>&1
           python -m pip install matplotlib==3.10.7 > "$RUNNER_TEMP/plot-install.log" 2>&1
           python - <<'PY'
           import json,subprocess
@@ -79,6 +85,7 @@ jobs:
           path: |
             market-weekly-report.json
             market-weekly.png
+            market-research.csv
           retention-days: 7
       - name: Verify destination
         if: inputs.mode == 'verify-delivery'
