@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [check, promote]
+        options: [check, promote, projection]
         default: check
         required: true
 permissions:
