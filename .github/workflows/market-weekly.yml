@@ -1,9 +1,6 @@
 name: 8591 completed account observations
-run-name: report / ${{ inputs.mode || 'scheduled' }} / ${{ inputs.dispatch_id || github.run_id }}
+run-name: report / ${{ inputs.mode }} / ${{ inputs.dispatch_id || github.run_id }}
 on:
-  schedule:
-    - cron: '40 15 * * *'
-    - cron: '15 1 * * 1'
   workflow_dispatch:
     inputs:
       dispatch_id:
@@ -46,19 +43,19 @@ jobs:
           await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'81407331a988a5bb151c03eed21b4df91617087dc8297071fd2432531a994e35'},{output:'market-plot.py'});
           JS
       - name: Load verified resource reference images
-        if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish' || github.event.schedule == '15 1 * * 1'
+        if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish'
         run: |
           node --input-type=module <<'JS'
           import {downloadBundle} from './bootstrap.mjs';
           await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'07e788f1b6594b18fee0ead23c2532dfe868fbfe150b9267907a4118908f2c02'},{output:'market-reference-images.json.gz'});
           JS
       - name: Read completed public catalogue
-        if: inputs.mode == 'scan-preview' || inputs.mode == 'capture' || github.event.schedule == '40 15 * * *'
+        if: inputs.mode == 'scan-preview' || inputs.mode == 'capture'
         run: |
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.64.1
-          node market-weekly.mjs "${{ inputs.mode || 'capture' }}"
+          node market-weekly.mjs "${{ inputs.mode }}"
       - name: Prepare previous Taipei week
-        if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish' || github.event.schedule == '15 1 * * 1'
+        if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish'
         run: |
           node market-weekly.mjs "${{ inputs.mode == 'preview-publish' && 'prepare-preview' || 'prepare' }}"
           python -m pip install matplotlib==3.10.7 > "$RUNNER_TEMP/plot-install.log" 2>&1
@@ -70,7 +67,7 @@ jobs:
               subprocess.run(['python','market-plot.py','market-weekly-report.json','market-weekly.png','--market','firstSeen'],check=True)
           PY
       - name: Publish weekly observation report
-        if: inputs.mode == 'publish' || inputs.mode == 'preview-publish' || github.event.schedule == '15 1 * * 1'
+        if: inputs.mode == 'publish' || inputs.mode == 'preview-publish'
         run: |
           node market-weekly.mjs "${{ inputs.mode == 'preview-publish' && 'send-preview' || 'send' }}" > "$RUNNER_TEMP/report-delivery.json"
           node verify-report-output.mjs "$RUNNER_TEMP/report-delivery.json"

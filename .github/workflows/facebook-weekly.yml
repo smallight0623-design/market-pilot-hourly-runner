@@ -1,9 +1,6 @@
 name: Weekly Facebook activity report
-run-name: report / ${{ inputs.mode || 'scheduled' }} / ${{ inputs.dispatch_id || github.run_id }}
+run-name: report / ${{ inputs.mode }} / ${{ inputs.dispatch_id || github.run_id }}
 on:
-  schedule:
-    - cron: '0 1 * * 1'
-    - cron: '20 16 * * *'
   workflow_dispatch:
     inputs:
       dispatch_id:
@@ -50,7 +47,7 @@ jobs:
           python -m pip install matplotlib==3.10.7 > "$RUNNER_TEMP/matplotlib-install.log" 2>&1
           python fb-weekly-plot.py fb-weekly-report.json fb-weekly.png
       - name: Publish the weekly report once
-        if: github.event.schedule == '0 1 * * 1' || inputs.mode == 'publish' || inputs.mode == 'refresh'
+        if: inputs.mode == 'publish' || inputs.mode == 'refresh'
         run: |
           node fb-weekly.mjs "${{ inputs.mode == 'refresh' && 'refresh' || 'send' }}" > "$RUNNER_TEMP/report-delivery.json"
           node verify-report-output.mjs "$RUNNER_TEMP/report-delivery.json"
