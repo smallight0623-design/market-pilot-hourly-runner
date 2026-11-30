@@ -1,0 +1,18 @@
+{
+  "policy": "verified-offset-shop-v1",
+  "changed": [
+    "recognition/skin-core/shop_regions.py",
+    "recognition/skin-core/test_shop_regions.py",
+    "recognition/skin-core/hybrid.py",
+    "recognition/skin-core/portrait_regions.py",
+    "recognition/adopted.py",
+    "recognition/shop_acceptance.py",
+    "recognition/shop-cases.json",
+    "recognition/fixtures/shop-liliana-20261130.webp"
+  ],
+  "before": "1a251e84eb7f097281e876e84fa0c8b4ebc916d55a21599a867575da6ce9bd80",
+  "after": "c0c4c771e59c2833ad3fb872c620acbf415a0e0e94e76f863329e347066055d5",
+  "facebookBefore": "0786d183b74dc110e506065b620b3c213e4b7e14daba4c72f8b56863da18f591",
+  "facebookAfter": "2a0cf662bdc18d6de1e8c43323bbad47fd5feeb429ff445c7c3c686138b678b5",
+  "evidenceHash": "0e24378b2b61a08c1408b1d4452b159294a2efd48a5014204f66c4d96b88d122"
+}
