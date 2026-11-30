@@ -71,7 +71,9 @@ jobs:
           PY
       - name: Publish weekly observation report
         if: inputs.mode == 'publish' || inputs.mode == 'preview-publish' || github.event.schedule == '15 1 * * 1'
-        run: node market-weekly.mjs "${{ inputs.mode == 'preview-publish' && 'send-preview' || 'send' }}"
+        run: |
+          node market-weekly.mjs "${{ inputs.mode == 'preview-publish' && 'send-preview' || 'send' }}" > "$RUNNER_TEMP/report-delivery.json"
+          node verify-report-output.mjs "$RUNNER_TEMP/report-delivery.json"
       - name: Save aggregate preview for review
         if: inputs.mode == 'preview-publish'
         uses: actions/upload-artifact@v4

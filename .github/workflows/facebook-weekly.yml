@@ -51,7 +51,9 @@ jobs:
           python fb-weekly-plot.py fb-weekly-report.json fb-weekly.png
       - name: Publish the weekly report once
         if: github.event.schedule == '0 1 * * 1' || inputs.mode == 'publish' || inputs.mode == 'refresh'
-        run: node fb-weekly.mjs "${{ inputs.mode == 'refresh' && 'refresh' || 'send' }}"
+        run: |
+          node fb-weekly.mjs "${{ inputs.mode == 'refresh' && 'refresh' || 'send' }}" > "$RUNNER_TEMP/report-delivery.json"
+          node verify-report-output.mjs "$RUNNER_TEMP/report-delivery.json"
         env:
           FB_WEEKLY_CHANNEL: '1574303886934540368'
           DISCORD_WEBHOOK_URL_FB_WEEKLY: ${{ secrets.DISCORD_WEBHOOK_URL_FB_WEEKLY }}
