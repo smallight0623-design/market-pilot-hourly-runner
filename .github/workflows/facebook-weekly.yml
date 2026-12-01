@@ -1,4 +1,4 @@
-name: Weekly Facebook activity report
+name: Daily rolling Facebook and 8591 activity
 run-name: report / ${{ inputs.mode }} / ${{ inputs.dispatch_id || github.run_id }}
 on:
   workflow_dispatch:
@@ -34,19 +34,19 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Read weekly aggregate using the verified private report package
+      - name: Read rolling aggregate using the verified private report package
         run: |
           node --input-type=module <<'JS'
           import {downloadBundle} from './bootstrap.mjs';
-          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'408ef68c872e872533dd80bbf8d743002736681e4648ed7cae4ac23d086b1508'},{output:'fb-weekly.mjs'});
-          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'ef43bdf4fcf7b2f7259fc42e0a7327f371b8071c12a1ceab9837f5eec8d2e6a0'},{output:'fb-weekly-plot.py'});
+          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'549addd07143aa02cc8afc58a9de189642fcffae64520056806953f1038f819a'},{output:'fb-weekly.mjs'});
+          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'b1e7e281082edfb0882b29d1c3385c09fb709c2308fa7ed8ab2c4af5367763ee'},{output:'fb-weekly-plot.py'});
           JS
           node fb-weekly.mjs prepare
       - name: Render the Taipei publication-hour chart
         run: |
           python -m pip install matplotlib==3.10.7 > "$RUNNER_TEMP/matplotlib-install.log" 2>&1
           python fb-weekly-plot.py fb-weekly-report.json fb-weekly.png
-      - name: Publish the weekly report once
+      - name: Update the single rolling activity message
         if: inputs.mode == 'publish' || inputs.mode == 'refresh'
         run: |
           node fb-weekly.mjs "${{ inputs.mode == 'refresh' && 'refresh' || 'send' }}" > "$RUNNER_TEMP/report-delivery.json"
