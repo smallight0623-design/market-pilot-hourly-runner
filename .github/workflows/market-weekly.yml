@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      AUTO_MARKET_CALIBRATION: ${{ vars.AUTO_MARKET_CALIBRATION }}
+      AUTO_MARKET_CALIBRATION: manual-review
       R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
       R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
@@ -40,8 +40,8 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import {downloadBundle} from './bootstrap.mjs';
-          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'0b68fecf780c15873693724bec771970390aef239de0a840197312223428a5cc'},{output:'market-weekly.mjs'});
-          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'4152a3e58b37f0153addbd1403bc30539ab999657a722841880aa871ecb37b43'},{output:'market-plot.py'});
+          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'d40f7eefca1133c89d069eb573bae87a9ea12175f5e64a95a4f3f13c63d4fa9c'},{output:'market-weekly.mjs'});
+          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'66d0750e9835643dd6015d30dd9790427196a491282e938a525aba894161105f'},{output:'market-plot.py'});
           JS
       - name: Load verified resource reference images
         if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish' || (inputs.mode == 'refresh' || inputs.mode == 'rescan-refresh')
@@ -88,7 +88,7 @@ jobs:
         with:
           name: completed-market-preview
           path: |
-            market-weekly-report.json
+            market-weekly-public.json
             market-weekly.png
             market-research.csv
           retention-days: 7
