@@ -1,0 +1,32 @@
+name: Restyle existing weekly report
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: market-completed-observations
+  cancel-in-progress: false
+jobs:
+  restyle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Load immutable verified report renderer
+        run: node --input-type=module -e "import {downloadBundle} from './bootstrap.mjs';await downloadBundle(process.env,{output:'weekly-renderer.mjs'});"
+        env:
+          APPROVED_PACKAGE_SHA: 69fe50e4ff477cced07532f047cc31bc8d432d12ff29f24ed6f43392d99ac9d0
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Update original report and confirm chart preservation
+        run: node weekly-restyle.mjs
+        env:
+          DISCORD_WEBHOOK_URL_8591_WEEKLY: ${{ secrets.DISCORD_WEBHOOK_URL_8591_WEEKLY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
