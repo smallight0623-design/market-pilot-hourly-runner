@@ -2,3 +2,5 @@ import test from 'node:test';import assert from 'node:assert/strict';import {pro
 test('promotion requires both configuration and publisher changes, not pin alone',()=>assert.deepEqual(promotionSteps(base),{rebindConfiguration:true,rebindPublisher:true,switchGitHubPinOnlyAfterReadback:true}));
 test('partially finished promotion is resumable without replacing business documents',()=>{assert.equal(promotionSteps({...base,configuration:after}).rebindPublisher,true);assert.equal(promotionSteps({...base,publisher:after,configuration:after}).rebindConfiguration,false);});
 test('active work or unrelated release prevents mutation',()=>{for(const p of [{lease:{runId:'active'}},{enabled:false},{publisher:'c'.repeat(64)},{configuration:'c'.repeat(64)}])assert.throws(()=>promotionSteps({...base,...p}));});
+
+test('an independent collector lease blocks promotion even with no analysis lease',()=>{assert.throws(()=>promotionSteps({before:'a'.repeat(64),after:'b'.repeat(64),publisher:'a'.repeat(64),configuration:'a'.repeat(64),lease:null,collectionLease:{runId:'collect-live'},enabled:true}),/not_quiescent/);});

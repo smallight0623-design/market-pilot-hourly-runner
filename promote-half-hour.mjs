@@ -14,13 +14,13 @@ const {R2Transport}=await import('./app/cloud-state/r2-transport.mjs'),{ObjectSn
 const t=new R2Transport({endpoint:env.R2_ENDPOINT,bucket:'market-pilot-state-trial',prefix:'i015-trial/hourly-live-v1',accessKeyId:env.R2_ACCESS_KEY_ID,secretAccessKey:env.R2_SECRET_ACCESS_KEY},{maxRequests:1000,maxUploadBytes:160*1024*1024});
 try{
  const store=new ObjectSnapshotStore(t,{compressSnapshots:true,cacheSnapshots:true,maxBlobCacheBytes:16*1024*1024}),state=await store.read(),op=state.data.metadata.hourly,configStore={get:(k,m)=>t.getConfig(k,m),putIf:(k,b,c)=>t.putConfig(k,b,c)},config=await readVersion(configStore);
- assert(!state.data.metadata.gifts?.lease,'gift_lease_active');
- const steps=promotionSteps({before,after,publisher:op.publisherReleaseHash,configuration:config.version.releaseHash,lease:op.lease,enabled:op.enabled}),documents=config.version.documentHash;
+ assert(!state.data.metadata.gifts?.lease,'gift_lease_active');assert(!op.collectionLease,'collector_lease_active');
+ const steps=promotionSteps({before,after,publisher:op.publisherReleaseHash,configuration:config.version.releaseHash,lease:op.lease,collectionLease:op.collectionLease,enabled:op.enabled}),documents=config.version.documentHash;
  // Both existing immutable snapshots/config revisions and approved packages remain
  // available. No business object, provider intent or delivery receipt is reset.
  if(steps.rebindConfiguration)await rebindRelease(configStore,{expectedOldRelease:before,newRelease:after,expectedHeadHash:config.head.hash});
  const checked=await readVersion(configStore,{expectedReleaseHash:after});assert.equal(checked.version.documentHash,documents);
- if(steps.rebindPublisher)await store.transact(data=>{assert.equal(digest(data),digest(state.data),'state_changed');assert(!data.metadata.gifts?.lease);data.metadata.hourly.publisherReleaseHash=after;},{expectedRevision:state.revision});
+ if(steps.rebindPublisher)await store.transact(data=>{assert.equal(digest(data),digest(state.data),'state_changed');assert(!data.metadata.gifts?.lease);assert(!data.metadata.hourly.collectionLease);data.metadata.hourly.publisherReleaseHash=after;},{expectedRevision:state.revision});
  const verified=await store.read(),expected=structuredClone(state.data);expected.metadata.hourly.publisherReleaseHash=after;assert.equal(digest(verified.data),digest(expected),'non_release_data_changed');
  console.log(JSON.stringify({status:'release_bindings_confirmed',releaseHash:after,documentHash:documents,onlyPublisherReleaseChanged:true,configurationRevision:checked.version.revision,gitHubPinRequiresFinalSwitch:true}));
 }finally{t.close();}
