@@ -1,0 +1,4 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';
+const source=await fs.readFile('market-weekly.mjs','utf8'),start=source.indexOf('function researchPayload('),end=source.indexOf('// analytics/market-preview-cleanup.mjs',start);assert(start>=0&&end>start,'weekly_renderer_boundary');
+const renderer=Function(source.slice(start,end)+';return researchPayload;')(),report=JSON.parse(await fs.readFile('market-weekly-report.json','utf8')),payload=renderer(report,false);
+assert.equal((payload.content.match(/\*\*[ABCD]｜/g)??[]).length,4,'four_section_layout_required');assert(payload.content.length<2000);assert(!/已補入|仍可能漏收|資源價格|確認後調整/.test(payload.content));assert(payload.content.includes('成交／刊登：'));console.log(JSON.stringify({event:'weekly_layout_verified',sections:4,characters:payload.content.length,week:report.days[0]}));

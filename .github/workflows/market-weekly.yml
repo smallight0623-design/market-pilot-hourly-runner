@@ -77,6 +77,9 @@ jobs:
           if report['market']['observationDays'] or report['market'].get('research',{}).get('calendarWeek'):
               subprocess.run(['python','market-plot.py','market-weekly-report.json','market-weekly.png','--market','firstSeen'],check=True)
           PY
+      - name: Require the four-section weekly format before publishing
+        if: inputs.mode == 'preview' || inputs.mode == 'preview-publish' || inputs.mode == 'publish' || inputs.mode == 'refresh' || inputs.mode == 'rescan-refresh'
+        run: node verify-weekly-layout.mjs
       - name: Publish weekly observation report
         if: inputs.mode == 'publish' || (inputs.mode == 'refresh' || inputs.mode == 'rescan-refresh') || inputs.mode == 'preview-publish'
         run: |
