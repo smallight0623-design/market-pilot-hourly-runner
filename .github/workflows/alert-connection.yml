@@ -1,6 +1,11 @@
 name: Verify timely notification channel
 on:
   workflow_dispatch:
+    inputs:
+      recipient_id:
+        type: string
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -14,5 +19,6 @@ jobs:
           node-version: '22'
       - name: Verify exact destination and read back a no-mention test message
         env:
+          ALERT_RECIPIENT: ${{ inputs.recipient_id }}
           ALERT_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL_ALERTS }}
         run: node alert-connection.mjs
