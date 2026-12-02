@@ -7,7 +7,7 @@ on:
         required: true
       mode:
         type: choice
-        options: [promote, rollback]
+        options: [promote, rollback, reconcile]
         required: true
 permissions:
   contents: read
@@ -48,7 +48,8 @@ jobs:
       - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
       - run: node --test promotion-policy.test.mjs
       - name: Rebind release preserving every business record and current pricing
-        run: node promote-half-hour.mjs
+        run: |
+          if [ '${{ inputs.mode }}' = 'reconcile' ]; then node reconcile-interrupted-slot.mjs; else node promote-half-hour.mjs; fi
         env:
           QUALIFICATION_RUN_ID: ${{ inputs.qualification_run_id }}
           PROMOTION_MODE: ${{ inputs.mode }}
