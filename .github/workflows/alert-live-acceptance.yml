@@ -1,0 +1,58 @@
+name: Verify live high CP account mention
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [inspect, deliver]
+        required: true
+      item_id:
+        type: string
+        required: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Download verified candidate
+        run: node bootstrap.mjs
+        env:
+          APPROVED_PACKAGE_SHA: 2d60c75b8da4e7f00e4495c69b586f76ad26bfeeaf2d67546447cdd1a2ad9608
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify and extract immutable application
+        run: |
+          python - <<'PY'
+          import zipfile,pathlib,json,hashlib
+          with zipfile.ZipFile('hourly-package.zip') as z:
+              assert sum(i.file_size for i in z.infolist())<=192*1024*1024
+              for i in z.infolist():
+                  p=pathlib.PurePosixPath(i.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and ':' not in i.filename and chr(92) not in i.filename
+                  assert p.name!='.env' and 'node_modules' not in p.parts
+                  assert (i.external_attr>>16)&0o170000!=0o120000
+              m=json.loads(z.read('recognition-release-manifest.json'))
+              for name,sha in m['files'].items():
+                  assert hashlib.sha256(z.read(name)).hexdigest()==sha,name
+              z.extractall('app')
+          PY
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - name: Verify confirmed account eligibility and optional single live mention
+        run: node alert-live-acceptance.mjs
+        env:
+          ALERT_MODE: ${{ inputs.mode }}
+          ALERT_ITEM_ID: ${{ inputs.item_id }}
+          APPROVED_PACKAGE_SHA: ${{ vars.APPROVED_PACKAGE_SHA }}
+          DISCORD_WEBHOOK_URL_ALERTS: ${{ secrets.DISCORD_WEBHOOK_URL_ALERTS }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
