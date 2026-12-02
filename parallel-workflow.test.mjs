@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const s=fs.readFileSync(new URL('.github/workflows/hourly-push.yml',import.meta.url),'utf8').replaceAll('\r\n','\n');
+test('account and gift jobs have independent concurrency and no dependency between them',()=>{const gifts=s.split('  gifts:\n')[1].split('  facebook:\n')[0];assert.match(gifts,/group: market-pilot-gifts-publisher/);assert.doesNotMatch(gifts,/needs:|recognition runtime|torch|hourly\/main/);assert.match(gifts,/max-old-space-size=3072 gifts\/main.mjs/);assert.match(gifts,/Verify publisher and configuration release binding before startup/);assert.match(s,/group: market-pilot-single-cloud-publisher/);});

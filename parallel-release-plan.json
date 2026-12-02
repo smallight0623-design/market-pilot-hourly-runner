@@ -1,0 +1,18 @@
+{
+  "before": "f5ad89be1f47b9c0081bf55277ed340bc318f6caab5b39f419c0541bc79d78ec",
+  "after": "cbae6184e9c9af3bd5c51cd7bd9020281f4857d6ea9731d775afa74a6f3ed1c2",
+  "changed": [
+    "hourly/main.mjs",
+    "cloud-state/object-store.mjs",
+    "cloud-state/write-queue.test.mjs",
+    "cloud-state/retention.mjs",
+    "gifts/cloud.mjs",
+    "gifts/cloud.test.mjs",
+    "gifts/main.mjs",
+    "gifts/live.mjs",
+    "scrappey/live-reader.mjs",
+    "scrappey/live-reader.test.mjs",
+    "hourly/runner.mjs",
+    "hourly/interleaved.test.mjs"
+  ]
+}
