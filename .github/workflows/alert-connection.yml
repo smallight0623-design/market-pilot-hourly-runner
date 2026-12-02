@@ -1,0 +1,18 @@
+name: Verify timely notification channel
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  connection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact destination and read back a no-mention test message
+        env:
+          ALERT_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL_ALERTS }}
+        run: node alert-connection.mjs
