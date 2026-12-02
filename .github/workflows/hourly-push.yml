@@ -21,7 +21,7 @@ jobs:
       group: market-pilot-single-cloud-publisher
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 29
+    timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
