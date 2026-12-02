@@ -162,6 +162,70 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+  gifts:
+    if: ${{ vars.INDEPENDENT_GIFTS_ENABLED == 'true' }}
+    name: Gifts independent collection and publishing
+    concurrency:
+      group: market-pilot-gifts-publisher
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 58
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked bootstrap dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund > "$RUNNER_TEMP/bootstrap-install.log" 2>&1
+      - name: Verify publisher and configuration release binding before startup
+        run: node release-binding-check.mjs
+        env:
+          APPROVED_PACKAGE_SHA: ${{ vars.APPROVED_PACKAGE_SHA }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Read and verify approved private application
+        run: node bootstrap.mjs
+        env:
+          APPROVED_PACKAGE_SHA: ${{ vars.APPROVED_PACKAGE_SHA }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Extract verified application safely
+        run: |
+          python - <<'PY'
+          import zipfile,pathlib
+          with zipfile.ZipFile('hourly-package.zip') as z:
+              assert sum(x.file_size for x in z.infolist()) <= 192*1024*1024
+              for x in z.infolist():
+                  p=pathlib.PurePosixPath(x.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and chr(92) not in x.filename and ':' not in x.filename
+                  assert p.name != '.env' and (x.external_attr >> 16) & 0o170000 != 0o120000
+              z.extractall('app')
+          PY
+      - name: Install lightweight gift browser and storage dependencies
+        run: |
+          npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund > "$RUNNER_TEMP/gift-storage-install.log" 2>&1
+          npm ci --prefix app/cloud-trial --ignore-scripts --no-audit --no-fund > "$RUNNER_TEMP/gift-browser-install.log" 2>&1
+          cd app/cloud-trial
+          node --input-type=module -e "import {chromium} from 'playwright';const b=await chromium.launch({channel:'chrome',headless:true,timeout:30000});await b.close();"
+      - name: Verify independent gift rules
+        working-directory: app
+        run: node --test gifts/*.test.mjs cloud-state/write-queue.test.mjs > "$RUNNER_TEMP/gift-tests.log" 2>&1
+      - name: Gifts collection and publishing
+        working-directory: app
+        run: node --max-old-space-size=3072 gifts/main.mjs
+        env:
+          SCRAPPEY_API_KEY: ${{ secrets.SCRAPPEY_API_KEY }}
+          MARKET_BROWSER_CHANNEL: chrome
+          EXECUTION_MODE: ${{ inputs.execution_mode }}
+          SCHEDULED_FOR: ${{ inputs.scheduled_for }}
+          DISPATCH_ID: ${{ inputs.dispatch_id }}
+          APPROVED_PACKAGE_SHA: ${{ vars.APPROVED_PACKAGE_SHA }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+          DISCORD_ROUTING_KEY: ${{ secrets.DISCORD_ROUTING_KEY }}
   facebook:
     permissions:
       contents: read
