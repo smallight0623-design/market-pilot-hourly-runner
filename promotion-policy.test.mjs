@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {promotionSteps} from './promotion-policy.mjs';const before='a'.repeat(64),after='b'.repeat(64),base={before,after,publisher:before,configuration:before,lease:null,enabled:true};
+test('promotion requires both configuration and publisher changes, not pin alone',()=>assert.deepEqual(promotionSteps(base),{rebindConfiguration:true,rebindPublisher:true,switchGitHubPinOnlyAfterReadback:true}));
+test('partially finished promotion is resumable without replacing business documents',()=>{assert.equal(promotionSteps({...base,configuration:after}).rebindPublisher,true);assert.equal(promotionSteps({...base,publisher:after,configuration:after}).rebindConfiguration,false);});
+test('active work or unrelated release prevents mutation',()=>{for(const p of [{lease:{runId:'active'}},{enabled:false},{publisher:'c'.repeat(64)},{configuration:'c'.repeat(64)}])assert.throws(()=>promotionSteps({...base,...p}));});
