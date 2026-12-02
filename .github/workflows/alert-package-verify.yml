@@ -40,7 +40,7 @@ jobs:
       - name: Test actual Linux candidate without source, AI or Discord calls
         working-directory: app
         run: |
-          node --test alerts/*.test.mjs hourly/*.test.mjs favorites/transport.test.mjs > "$RUNNER_TEMP/facebook-health-tests.log" 2>&1 || { tail -100 "$RUNNER_TEMP/facebook-health-tests.log"; exit 1; }
+          node --test alerts/*.test.mjs hourly/*.test.mjs favorites/transport.test.mjs > "$RUNNER_TEMP/facebook-health-tests.log" 2>&1 || { grep -A30 -B2 'not ok' "$RUNNER_TEMP/facebook-health-tests.log"; tail -10 "$RUNNER_TEMP/facebook-health-tests.log"; exit 1; }
           tail -10 "$RUNNER_TEMP/facebook-health-tests.log"
           node --check hourly/live.mjs
 
