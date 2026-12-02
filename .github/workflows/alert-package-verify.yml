@@ -16,7 +16,7 @@ jobs:
       - name: Download verified candidate
         run: node bootstrap.mjs
         env:
-          APPROVED_PACKAGE_SHA: 8cf188ef5509f505c523f149ae038e137a486cb69399067c3bcc3528779a1098
+          APPROVED_PACKAGE_SHA: 5d03f19fe11f78724448ddf25ee8878a4cc7b4c02453e1c3d7ba69c455b3070d
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
@@ -40,7 +40,7 @@ jobs:
       - name: Test actual Linux candidate without source, AI or Discord calls
         working-directory: app
         run: |
-          node --test alerts/*.test.mjs hourly/*.test.mjs favorites/transport.test.mjs > "$RUNNER_TEMP/facebook-health-tests.log" 2>&1 || { grep -A30 -B2 'not ok' "$RUNNER_TEMP/facebook-health-tests.log"; tail -10 "$RUNNER_TEMP/facebook-health-tests.log"; exit 1; }
+          node --test alerts/*.test.mjs hourly/*.test.mjs favorites/transport.test.mjs > "$RUNNER_TEMP/facebook-health-tests.log" 2>&1 || { grep -A30 -B20 'not ok' "$RUNNER_TEMP/facebook-health-tests.log"; tail -10 "$RUNNER_TEMP/facebook-health-tests.log"; exit 1; }
           tail -10 "$RUNNER_TEMP/facebook-health-tests.log"
           node --check hourly/live.mjs
 
