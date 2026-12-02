@@ -39,13 +39,27 @@ jobs:
           node --input-type=module <<'JS'
           import {downloadBundle} from './bootstrap.mjs';
           await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'549addd07143aa02cc8afc58a9de189642fcffae64520056806953f1038f819a'},{output:'fb-weekly.mjs'});
-          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'b1e7e281082edfb0882b29d1c3385c09fb709c2308fa7ed8ab2c4af5367763ee'},{output:'fb-weekly-plot.py'});
+          await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:'8297f37aeb2b560a78bcacfb26f9c8e962dc0102bc7cdad68d0545a3e324ba29'},{output:'fb-weekly-plot.py'});
           JS
           node fb-weekly.mjs prepare
       - name: Render the Taipei publication-hour chart
         run: |
+          sudo apt-get update -qq > "$RUNNER_TEMP/activity-font-install.log" 2>&1
+          sudo apt-get install -y fonts-noto-cjk >> "$RUNNER_TEMP/activity-font-install.log" 2>&1
           python -m pip install matplotlib==3.10.7 > "$RUNNER_TEMP/matplotlib-install.log" 2>&1
-          python fb-weekly-plot.py fb-weekly-report.json fb-weekly.png
+          python -W error::UserWarning fb-weekly-plot.py fb-weekly-report.json fb-weekly.png
+          python - <<'PY'
+          import importlib.util,json
+          spec=importlib.util.spec_from_file_location('activity_plot','fb-weekly-plot.py')
+          module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+          with open('fb-weekly-report.json') as f: report=json.load(f)
+          chart=module.facebook_chart(report)
+          labels='\n'.join(t.get_text() for t in chart.texts)+'\n'+chart.axes[0].get_ylabel()
+          assert 'FB＋8591 刊登熱度' in labels and '台灣時間' in labels
+          assert '日均刊登數' in labels and '各時段總數 ÷ 7 天' in labels
+          assert not any(s in labels for s in ['publication activity','Observed posts','Daily average','Peak publication hour','TAIPEI'])
+          print('Chinese activity labels and font verified.')
+          PY
       - name: Update the single rolling activity message
         if: inputs.mode == 'publish' || inputs.mode == 'refresh'
         run: |
@@ -54,3 +68,10 @@ jobs:
         env:
           FB_WEEKLY_CHANNEL: '1574303886934540368'
           DISCORD_WEBHOOK_URL_FB_WEEKLY: ${{ secrets.DISCORD_WEBHOOK_URL_FB_WEEKLY }}
+      - name: Save rendered aggregate for visual verification
+        if: inputs.mode == 'preview' || inputs.mode == 'refresh'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rolling-activity-chinese-preview
+          path: fb-weekly.png
+          retention-days: 3
