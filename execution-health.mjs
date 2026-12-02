@@ -25,3 +25,5 @@ export async function saveHealth(io,key,next){
  }
  throw Error('health_publish_conflict');
 }
+
+export const expectedPlatforms=title=>/^hourly \/ \d{4}-\d\d-\d\dT\d\d:30:00\.000Z \/ /.test(title??'')?['8591']:['8591','facebook','gifts'];

@@ -1,5 +1,5 @@
 import {S3Client,GetObjectCommand,PutObjectCommand} from '@aws-sdk/client-s3';
-import {observation,saveHealth,prefix} from './execution-health.mjs';
+import {observation,saveHealth,prefix,expectedPlatforms} from './execution-health.mjs';
 const env=process.env,repo='smallight0623-design/market-pilot-hourly-runner';
 if(env.GITHUB_ACTIONS!=='true'||env.GITHUB_REPOSITORY!==repo||!/^\d+$/.test(env.GITHUB_RUN_ID??''))throw Error('health_context');
 const endpoint=new URL(env.R2_ENDPOINT);if(endpoint.protocol!=='https:'||!/^\w{32}\.r2\.cloudflarestorage\.com$/.test(endpoint.hostname)||endpoint.pathname!=='/'||endpoint.search||endpoint.username||endpoint.password)throw Error('health_endpoint');
@@ -17,7 +17,7 @@ try{
  while(Date.now()<deadline){
   try{
    const jobs=(await get('/actions/runs/'+run.id+'/jobs?per_page=100')).jobs;
-   for(const [platform,name]of targets){if(done.has(platform))continue;const job=jobs.find(j=>j.name===name);if(platform==='gifts'&&!job){done.add(platform);continue;}const next=observation(run,job,platform);await saveHealth(io,prefix+(probe?'probe-':'')+platform+'.json',next);if(next.phase==='completed')done.add(platform);}
+   for(const [platform,name]of targets){if(!expectedPlatforms(run.display_title).includes(platform)){done.add(platform);continue;}if(done.has(platform))continue;const job=jobs.find(j=>j.name===name);if(platform==='gifts'&&!job){done.add(platform);continue;}const next=observation(run,job,platform);await saveHealth(io,prefix+(probe?'probe-':'')+platform+'.json',next);if(next.phase==='completed')done.add(platform);}
    failures=0;if(done.size===targets.length){console.log(JSON.stringify({event:'execution_health_finished',platforms:[...done]}));break;}
   }catch{failures++;console.log(JSON.stringify({event:'execution_health_retry',attempt:failures}));if(failures>=5)throw Error('health_unavailable');}
   await new Promise(resolve=>setTimeout(resolve,60000));

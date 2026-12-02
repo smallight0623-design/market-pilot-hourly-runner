@@ -21,7 +21,7 @@ jobs:
       group: market-pilot-single-cloud-publisher
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 58
+    timeout-minutes: 29
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -163,7 +163,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
   gifts:
-    if: ${{ vars.INDEPENDENT_GIFTS_ENABLED == 'true' }}
+    if: ${{ vars.INDEPENDENT_GIFTS_ENABLED == 'true' && contains(inputs.scheduled_for, ':00:00.000Z') }}
     name: Gifts independent collection and publishing
     concurrency:
       group: market-pilot-gifts-publisher
@@ -227,6 +227,7 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
           DISCORD_ROUTING_KEY: ${{ secrets.DISCORD_ROUTING_KEY }}
   facebook:
+    if: ${{ contains(inputs.scheduled_for, ':00:00.000Z') }}
     permissions:
       contents: read
       actions: read
@@ -342,7 +343,7 @@ jobs:
 
   daily_cp:
     needs: hourly
-    if: always() && vars.DAILY_CP_ENABLED == 'true' && inputs.execution_mode == 'hourly'
+    if: always() && vars.DAILY_CP_ENABLED == 'true' && inputs.execution_mode == 'hourly' && contains(inputs.scheduled_for, ':00:00.000Z')
     uses: ./.github/workflows/daily-cp.yml
     with:
       mode: publish
