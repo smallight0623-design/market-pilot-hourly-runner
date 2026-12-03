@@ -1,4 +1,4 @@
-name: Qualify independent discovery and long account analysis
+name: Qualify fixed references and bounded local review
 on:
   workflow_dispatch:
 permissions:
@@ -6,7 +6,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,7 +16,7 @@ jobs:
       - name: Download verified candidate
         run: node bootstrap.mjs
         env:
-          APPROVED_PACKAGE_SHA: e20e493a5f087f928e4649605279f32c12e5138e68a62fa857d3b971faa561ff
+          APPROVED_PACKAGE_SHA: 958d2fc32c73137ba7fb773c87f9266b426e0e66e7fd455b4a9f266420844cfe
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
@@ -40,10 +40,74 @@ jobs:
       - name: Test actual Linux candidate without source, AI or Discord calls
         working-directory: app
         run: |
-          node --test alerts/*.test.mjs hourly/*.test.mjs gifts/*.test.mjs scrappey/*.test.mjs favorites/transport.test.mjs > "$RUNNER_TEMP/facebook-health-tests.log" 2>&1 || { grep -A30 -B20 'not ok' "$RUNNER_TEMP/facebook-health-tests.log"; tail -10 "$RUNNER_TEMP/facebook-health-tests.log"; exit 1; }
+          node --test alerts/*.test.mjs hourly/*.test.mjs gifts/*.test.mjs scrappey/*.test.mjs favorites/transport.test.mjs recognition/*.test.mjs > "$RUNNER_TEMP/facebook-health-tests.log" 2>&1 || { grep -A30 -B20 'not ok' "$RUNNER_TEMP/facebook-health-tests.log"; tail -10 "$RUNNER_TEMP/facebook-health-tests.log"; exit 1; }
           tail -10 "$RUNNER_TEMP/facebook-health-tests.log"
           node --check hourly/live.mjs
           node --check hourly/main.mjs
 
 
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: app/recognition/requirements-linux.txt
+      - name: Install exact production CPU runtime
+        run: |
+          python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu > "$RUNNER_TEMP/fixed-torch-install.log" 2>&1
+          python -m pip install -r app/recognition/requirements-linux.txt 'psutil==7.2.2' > "$RUNNER_TEMP/fixed-runtime-install.log" 2>&1
+      - name: Require verified local model assets within original caps
+        run: node bootstrap-recognition.mjs
+        env:
+          RECOGNITION_ASSETS_REQUIRED: '1'
+          APPROVED_PACKAGE_SHA: 958d2fc32c73137ba7fb773c87f9266b426e0e66e7fd455b4a9f266420844cfe
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify legacy and optional recognition contracts
+        working-directory: app
+        run: |
+          python -m unittest discover -s recognition/skin-core -p 'test_*.py' > "$RUNNER_TEMP/fixed-python-unit.log" 2>&1 || { tail -60 "$RUNNER_TEMP/fixed-python-unit.log"; exit 1; }
+          tail -8 "$RUNNER_TEMP/fixed-python-unit.log"
+          node recognition/check_bridge.mjs > "$RUNNER_TEMP/fixed-bridge.log" 2>&1 || { tail -40 "$RUNNER_TEMP/fixed-bridge.log"; exit 1; }
+          tail -3 "$RUNNER_TEMP/fixed-bridge.log"
+        env:
+          YOLO_AUTOINSTALL: 'false'
+          OMP_NUM_THREADS: '2'
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+      - name: Install exact qualified immutable reference bank
+        run: node prepare-qualified-bank.mjs
+        env:
+          APPROVED_PACKAGE_SHA: 958d2fc32c73137ba7fb773c87f9266b426e0e66e7fd455b4a9f266420844cfe
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Test fixed boxes and thirty-two heldout negatives offline
+        working-directory: app
+        run: |
+          python recognition/fixed_review_acceptance.py --phase gates --output "$RUNNER_TEMP/fixed-gates.json" > "$RUNNER_TEMP/fixed-gates.log" 2>&1 || { tail -50 "$RUNNER_TEMP/fixed-gates.log"; exit 1; }
+          tail -1 "$RUNNER_TEMP/fixed-gates.log"
+        env:
+          YOLO_AUTOINSTALL: 'false'
+          OMP_NUM_THREADS: '2'
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+      - name: Preserve existing full-image results and validate adoption proofs
+        working-directory: app
+        run: |
+          python recognition/fixed_review_acceptance.py --phase pipeline --output "$RUNNER_TEMP/fixed-pipeline.json" > "$RUNNER_TEMP/fixed-pipeline.log" 2>&1 || { tail -60 "$RUNNER_TEMP/fixed-pipeline.log"; exit 1; }
+          tail -6 "$RUNNER_TEMP/fixed-pipeline.log"
+          node recognition/verify_fixed_acceptance.mjs "$RUNNER_TEMP/fixed-pipeline.json" "$RUNNER_TEMP/fixed-gates.json"
+        env:
+          YOLO_AUTOINSTALL: 'false'
+          OMP_NUM_THREADS: '2'
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+      - name: Preserve immutable private qualification evidence
+        run: node save-fixed-qualification.mjs "$RUNNER_TEMP/fixed-pipeline.json" "$RUNNER_TEMP/fixed-gates.json"
+        env:
+          APPROVED_PACKAGE_SHA: 958d2fc32c73137ba7fb773c87f9266b426e0e66e7fd455b4a9f266420844cfe
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}

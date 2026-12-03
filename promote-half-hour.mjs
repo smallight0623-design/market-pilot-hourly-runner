@@ -1,3 +1,4 @@
+import {assertQualifiedRecognitionBank} from './recognition-bank-policy.mjs';
 import fs from 'node:fs/promises';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {promotionSteps} from './promotion-policy.mjs';
 const plan=JSON.parse(await fs.readFile('half-hour-release-plan.json','utf8')),env=process.env,rollback=env.PROMOTION_MODE==='rollback';
 const before=rollback?plan.after:plan.before,after=rollback?plan.before:plan.after;
@@ -15,6 +16,7 @@ const t=new R2Transport({endpoint:env.R2_ENDPOINT,bucket:'market-pilot-state-tri
 try{
  const store=new ObjectSnapshotStore(t,{compressSnapshots:true,cacheSnapshots:true,maxBlobCacheBytes:16*1024*1024}),state=await store.read(),op=state.data.metadata.hourly,configStore={get:(k,m)=>t.getConfig(k,m),putIf:(k,b,c)=>t.putConfig(k,b,c)},config=await readVersion(configStore);
  assert(!state.data.metadata.gifts?.lease,'gift_lease_active');assert(!op.collectionLease,'collector_lease_active');
+ let recognitionManifest=null;if(plan.requireRecognitionBankIdentity&&!rollback)recognitionManifest=JSON.parse(await fs.readFile('app/recognition/learned-assets.json'));assertQualifiedRecognitionBank(config,recognitionManifest,{required:plan.requireRecognitionBankIdentity===true,rollback});
  const steps=promotionSteps({before,after,publisher:op.publisherReleaseHash,configuration:config.version.releaseHash,lease:op.lease,collectionLease:op.collectionLease,enabled:op.enabled}),documents=config.version.documentHash;
  // Both existing immutable snapshots/config revisions and approved packages remain
  // available. No business object, provider intent or delivery receipt is reset.

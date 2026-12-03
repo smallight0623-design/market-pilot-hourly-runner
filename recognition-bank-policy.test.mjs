@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {assertQualifiedRecognitionBank} from './recognition-bank-policy.mjs';
+const identity={version:1,metadataHash:'a',npzHash:'b',fingerprint:'c'},config=bank=>({version:{documents:{library:{catalog:{featureBank:bank}}}}});
+test('recognition promotion rejects a changed bank before rebinding any release pointer',()=>{assert.doesNotThrow(()=>assertQualifiedRecognitionBank(config(identity),{baseBankIdentity:identity},{required:true}));for(const key of Object.keys(identity))assert.throws(()=>assertQualifiedRecognitionBank(config({...identity,[key]:'changed'}),{baseBankIdentity:identity},{required:true}));});
+test('rollback and other qualified changes retain their original release policy',()=>{assert.doesNotThrow(()=>assertQualifiedRecognitionBank({},null,{required:true,rollback:true}));assert.doesNotThrow(()=>assertQualifiedRecognitionBank({},null));});
