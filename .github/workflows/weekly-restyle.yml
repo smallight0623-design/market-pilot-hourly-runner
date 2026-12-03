@@ -19,7 +19,14 @@ jobs:
       - name: Load immutable verified report renderer
         run: node --input-type=module -e "import {downloadBundle} from './bootstrap.mjs';await downloadBundle(process.env,{output:'weekly-renderer.mjs'});"
         env:
-          APPROVED_PACKAGE_SHA: 69fe50e4ff477cced07532f047cc31bc8d432d12ff29f24ed6f43392d99ac9d0
+          APPROVED_PACKAGE_SHA: bb0e7763172ade45845d5662dac30551601e791cd8eabd8f920e811d6ca5d880
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify actual scheduled activity message and image receipt
+        run: node activity-readback-audit.mjs
+        env:
+          DISCORD_WEBHOOK_URL_FB_WEEKLY: ${{ secrets.DISCORD_WEBHOOK_URL_FB_WEEKLY }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
