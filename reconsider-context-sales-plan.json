@@ -1,0 +1,45 @@
+{
+  "before": "baff4e3a1ec515f02272c470b6ba87f8132c6f1a7f18686e988b8ec3cb0dce35",
+  "after": "e8a4a122afb88d851d3a514e8da0a5eb467fcf32d9e909df20f034ae2c88c3ef",
+  "delta": "f3c279f87476d49010e1aa3f22c8b16995d2877784cc9ade4e40accc2d43059a",
+  "requireRecognitionBankIdentity": true,
+  "documentHash": "748cfff07f916e00ebcfe00ea575255fb71fc39c25e9c93ef091322ba0097530",
+  "items": [
+    {
+      "id": "2421031433",
+      "price": 28000,
+      "candidateDigest": "3f1f9e7ba3b6461fb5894355b2eaedec398e79791d0739fc8e60536982e7532a",
+      "evidenceHash": "afffb756efcc42b5c08334282a57052ff5057811eab5b89ac9ad242941ad5ac6",
+      "requestKey": "collect-47151388949:2421031433",
+      "observedAt": "2026-12-03T16:40:27.680Z",
+      "sourceContentHash": "f0342654f9f249b38b2dd17bc9a18637c965094b73054cd1168b345e475e8730"
+    },
+    {
+      "id": "2421031450",
+      "price": 6800,
+      "candidateDigest": "d479444fbe0286628d9e458fcd27398b8873a01bfbd75bafd8db3b910cec2da0",
+      "evidenceHash": "30854ac9042cb42e56b7d598d6fb2b1de9cbc12cc0a6594382e72ef540a88a91",
+      "requestKey": "collect-47157351729:2421031450",
+      "observedAt": "2026-12-03T17:10:10.098Z",
+      "sourceContentHash": "007b1fe2175ef8ae028de0c8d297a61b22fb3a4d39e9a2d29d2c9f42f6c8bfef"
+    },
+    {
+      "id": "2421031479",
+      "price": 2500,
+      "candidateDigest": "bd844a91bb369b556201e740ee594515f99e7638b4b0a15778f8d1faf7473232",
+      "evidenceHash": "b28355b91065109d14dc99d241d3d0b6589692b585257f29b68d404a4e6a831d",
+      "requestKey": "collect-47151388949:2421031479",
+      "observedAt": "2026-12-03T16:40:27.696Z",
+      "sourceContentHash": "46c7dc6ce0c58c8370cdeafa247d2e5a2e26040bdc435f6c35d86d166a49d530"
+    },
+    {
+      "id": "2421031489",
+      "price": 2000,
+      "candidateDigest": "0345809fa5cb0e11a1d1a935ab8cc534ef2b039519f3f137677b26b4d6db6b93",
+      "evidenceHash": "034c81cf509c06d1d25fbd38899f013ec27224585af0b1382d2a5963ab289a53",
+      "requestKey": "collect-47151388949:2421031489",
+      "observedAt": "2026-12-03T16:40:27.692Z",
+      "sourceContentHash": "06e798b6e3e53fe28a1a70e965e602a06a2a8e3f6eab7cdb55dede4816eaa362"
+    }
+  ]
+}
