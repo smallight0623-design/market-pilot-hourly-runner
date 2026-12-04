@@ -16,7 +16,7 @@ jobs:
       - name: Download verified candidate
         run: node bootstrap.mjs
         env:
-          APPROVED_PACKAGE_SHA: 031ec54a2a2506b3965772a689d06824cd639a48ccac539553e2934ddf9b81a3
+          APPROVED_PACKAGE_SHA: 79445036399110c47e16daf545782ace63dd4dc6199a65e2fd84662ba4ad1207
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
