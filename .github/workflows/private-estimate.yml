@@ -32,13 +32,19 @@ jobs:
         run: |
           node --input-type=module -e "import{downloadBundle}from'./bootstrap.mjs';await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:process.env.PRIVATE_ESTIMATE_OVERLAY_SHA},{output:'private-estimate.zip'});"
           python - <<'PY'
-          import zipfile,pathlib
+          import zipfile,pathlib,json,hashlib,os,re
           with zipfile.ZipFile('private-estimate.zip') as z:
               assert sum(x.file_size for x in z.infolist()) <= 24*1024*1024
+              manifest=json.loads(z.read('private-estimate/release-manifest.json'))
+              assert re.fullmatch('[a-f0-9]{40}',manifest['sourceCommit'])
+              assert manifest['basePackageSha']==os.environ['APPROVED_PACKAGE_SHA']
+              assert set(manifest['files'])==set(z.namelist())-{'private-estimate/release-manifest.json'}
               for x in z.infolist():
                   p=pathlib.PurePosixPath(x.filename)
                   assert not p.is_absolute() and '..' not in p.parts and chr(92) not in x.filename and ':' not in x.filename
                   assert p.parts[0]=='private-estimate' and (x.external_attr >> 16) & 0o170000 != 0o120000
+                  if x.filename in manifest['files']:
+                      assert hashlib.sha256(z.read(x)).hexdigest()==manifest['files'][x.filename]
               z.extractall('app')
           PY
       - name: Check durable private queue before installing recognition
