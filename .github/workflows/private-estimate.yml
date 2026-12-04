@@ -96,3 +96,6 @@ jobs:
         run: |
           export PYTHON="$GITHUB_WORKSPACE/.estimate-venv/bin/python"
           python app/private-estimate/memory_guard.py node --max-old-space-size=768 app/private-estimate/run.mjs
+      - name: Release only this run's unfinished private claim
+        if: always() && steps.queue.outputs.has_work == 'true'
+        run: node app/private-estimate/finalize.mjs
