@@ -19,6 +19,7 @@ jobs:
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
       APPROVED_PACKAGE_SHA: ${{ vars.APPROVED_PACKAGE_SHA }}
       PRIVATE_ESTIMATE_OVERLAY_SHA: ${{ vars.PRIVATE_ESTIMATE_OVERLAY_SHA }}
+      PRIVATE_ESTIMATE_REPLY_KEY: ${{ secrets.PRIVATE_ESTIMATE_REPLY_KEY }}
       OMP_NUM_THREADS: '2'
       YOLO_AUTOINSTALL: 'false'
     steps:
@@ -75,6 +76,11 @@ jobs:
           python -m venv .estimate-venv
           .estimate-venv/bin/python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu > "$RUNNER_TEMP/private-estimate-torch.log" 2>&1
           .estimate-venv/bin/python -m pip install -r app/recognition/requirements-linux.txt > "$RUNNER_TEMP/private-estimate-pip.log" 2>&1
+      - uses: actions/cache/save@v4
+        if: steps.queue.outputs.has_work == 'true' && steps.runtime.outputs.cache-hit != 'true'
+        with:
+          path: .estimate-venv
+          key: private-estimate-linux-cpu-${{ steps.python.outputs.python-version }}-${{ hashFiles('app/recognition/requirements-linux.txt') }}-torch215-v1
       - name: Prepare verified local models and Chinese font
         if: steps.queue.outputs.has_work == 'true'
         run: |
