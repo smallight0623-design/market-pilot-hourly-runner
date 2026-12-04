@@ -1,7 +1,7 @@
 {
   "before": "baff4e3a1ec515f02272c470b6ba87f8132c6f1a7f18686e988b8ec3cb0dce35",
-  "after": "1811c9b8c43d422cc33010c647de8f6008fd70822206ce9a637b094b684841cc",
-  "delta": "4fd36b12669efc7d533c759614193c6330fff64f84048b5bb409aab32bc1a182",
+  "after": "48fa92f1ba6d0d2c7fc17c78191b96b184e71a49c301a672fb554a253cae056f",
+  "delta": "dd4f6f9fde537d58429a2a40a2acc86e9cc9243ac64ad8a2ed1eae6492441b99",
   "requireRecognitionBankIdentity": true,
   "documentHash": "748cfff07f916e00ebcfe00ea575255fb71fc39c25e9c93ef091322ba0097530",
   "items": [
