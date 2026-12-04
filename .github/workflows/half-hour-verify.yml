@@ -16,7 +16,7 @@ jobs:
       - name: Download verified candidate
         run: node bootstrap.mjs
         env:
-          APPROVED_PACKAGE_SHA: e8a4a122afb88d851d3a514e8da0a5eb467fcf32d9e909df20f034ae2c88c3ef
+          APPROVED_PACKAGE_SHA: 1811c9b8c43d422cc33010c647de8f6008fd70822206ce9a637b094b684841cc
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
@@ -62,7 +62,7 @@ jobs:
         run: node bootstrap-recognition.mjs
         env:
           RECOGNITION_ASSETS_REQUIRED: '1'
-          APPROVED_PACKAGE_SHA: e8a4a122afb88d851d3a514e8da0a5eb467fcf32d9e909df20f034ae2c88c3ef
+          APPROVED_PACKAGE_SHA: 1811c9b8c43d422cc33010c647de8f6008fd70822206ce9a637b094b684841cc
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
@@ -81,7 +81,7 @@ jobs:
       - name: Install exact qualified immutable reference bank
         run: node prepare-qualified-bank.mjs
         env:
-          APPROVED_PACKAGE_SHA: e8a4a122afb88d851d3a514e8da0a5eb467fcf32d9e909df20f034ae2c88c3ef
+          APPROVED_PACKAGE_SHA: 1811c9b8c43d422cc33010c647de8f6008fd70822206ce9a637b094b684841cc
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
@@ -109,7 +109,7 @@ jobs:
       - name: Preserve immutable private qualification evidence
         run: node save-fixed-qualification.mjs "$RUNNER_TEMP/fixed-pipeline.json" "$RUNNER_TEMP/fixed-gates.json"
         env:
-          APPROVED_PACKAGE_SHA: e8a4a122afb88d851d3a514e8da0a5eb467fcf32d9e909df20f034ae2c88c3ef
+          APPROVED_PACKAGE_SHA: 1811c9b8c43d422cc33010c647de8f6008fd70822206ce9a637b094b684841cc
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
