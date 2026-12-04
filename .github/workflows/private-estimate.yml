@@ -1,8 +1,6 @@
 name: Private Discord account estimate
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '*/5 * * * *'
 permissions:
   contents: read
 concurrency:
