@@ -1,11 +1,11 @@
 {
   "before": "48fa92f1ba6d0d2c7fc17c78191b96b184e71a49c301a672fb554a253cae056f",
-  "after": "be1f22a3acab75ecb20ab78efd182ed614c0dc51d870b3a86a634937568ed866",
+  "after": "2879c89b5c1827d4ebbf159da44f4823cecc812c103e9ba2b542fb3f39f1a188",
   "assetBundleSha256": "9e6cc592855985798a558d44421a0dc93af0884fb197aff05847d3a882d19439",
-  "mainBytes": 83354780,
-  "mainUnpackedBytes": 90666324,
+  "mainBytes": 83354823,
+  "mainUnpackedBytes": 90666430,
   "modelAssetBytes": 100072225,
-  "combinedUnpackedBytes": 190738549,
+  "combinedUnpackedBytes": 190738655,
   "changed": [
     "cloud-state/object-store.mjs",
     "cloud-state/segment-cache-scan.test.mjs",
