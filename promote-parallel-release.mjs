@@ -15,7 +15,7 @@ const t=new R2Transport({endpoint:env.R2_ENDPOINT,bucket:'market-pilot-state-tri
 try{
  const store=new ObjectSnapshotStore(t,{compressSnapshots:true,cacheSnapshots:true,maxBlobCacheBytes:16*1024*1024}),state=await store.read(),op=state.data.metadata.hourly,configStore={get:(k,m)=>t.getConfig(k,m),putIf:(k,b,c)=>t.putConfig(k,b,c)},config=await readVersion(configStore);
  assert(!state.data.metadata.gifts?.lease,'gift_lease_active');
- const steps=promotionSteps({before,after,publisher:op.publisherReleaseHash,configuration:config.version.releaseHash,lease:op.lease,enabled:op.enabled}),documents=config.version.documentHash;
+ const steps=promotionSteps({before,after,publisher:op.publisherReleaseHash,configuration:config.version.releaseHash,lease:op.lease,collectionLease:op.collectionLease,enabled:op.enabled}),documents=config.version.documentHash;
  // Both existing immutable snapshots/config revisions and approved packages remain
  // available. No business object, provider intent or delivery receipt is reset.
  if(steps.rebindConfiguration)await rebindRelease(configStore,{expectedOldRelease:before,newRelease:after,expectedHeadHash:config.head.hash});

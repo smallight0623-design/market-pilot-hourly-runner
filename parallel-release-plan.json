@@ -1,18 +1,27 @@
 {
-  "before": "506e9d6401d4f524695db8e046f1ca3a1a523671ee878fda165d9cfee6988f82",
-  "after": "799f5023ce0294361942fb8f091091a3ff105f69b32ef9f0d512ed75c08003e7",
+  "before": "48fa92f1ba6d0d2c7fc17c78191b96b184e71a49c301a672fb554a253cae056f",
+  "after": "be1f22a3acab75ecb20ab78efd182ed614c0dc51d870b3a86a634937568ed866",
+  "assetBundleSha256": "9e6cc592855985798a558d44421a0dc93af0884fb197aff05847d3a882d19439",
+  "mainBytes": 83354780,
+  "mainUnpackedBytes": 90666324,
+  "modelAssetBytes": 100072225,
+  "combinedUnpackedBytes": 190738549,
   "changed": [
-    "hourly/live.mjs",
-    "hourly/runner.mjs",
-    "hourly/analysis-preparation.test.mjs",
-    "cloud-state/r2-transport.mjs",
-    "alerts/delivery.mjs",
-    "alerts/delivery.test.mjs",
-    "alerts/publisher.mjs",
-    "alerts/publisher.test.mjs",
-    "alerts/rules.mjs",
-    "alerts/rules.test.mjs",
-    "alerts/settings.mjs",
-    "alerts/settings.test.mjs"
-  ]
+    "cloud-state/object-store.mjs",
+    "cloud-state/segment-cache-scan.test.mjs",
+    "recognition-release-manifest.json",
+    "recognition/art_review_acceptance.py",
+    "recognition/asset-manifest.json",
+    "recognition/build_art_supplement.py",
+    "recognition/fixtures/2421041916-liliana.webp",
+    "recognition/fixtures/2421042376-lando.webp",
+    "recognition/learned-assets.json",
+    "recognition/skin-core/bounded_review.py",
+    "recognition/skin-core/fixed_review.py",
+    "recognition/skin-core/fixed_review_integration.py",
+    "recognition/skin-core/reference_supplement.py",
+    "recognition/support-assets/sift-supplement.json",
+    "recognition/support-assets/sift-supplement.npz"
+  ],
+  "privateEstimatorCopied": false
 }

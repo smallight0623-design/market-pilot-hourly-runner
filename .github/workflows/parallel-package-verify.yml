@@ -1,4 +1,4 @@
-name: Verify independent account and gift package
+name: Verify Dec06 recognition and bounded cache repair
 on:
   workflow_dispatch:
 permissions:
@@ -6,7 +6,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,7 +16,7 @@ jobs:
       - name: Download verified candidate
         run: node bootstrap.mjs
         env:
-          APPROVED_PACKAGE_SHA: 799f5023ce0294361942fb8f091091a3ff105f69b32ef9f0d512ed75c08003e7
+          APPROVED_PACKAGE_SHA: be1f22a3acab75ecb20ab78efd182ed614c0dc51d870b3a86a634937568ed866
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
@@ -36,6 +36,9 @@ jobs:
                   assert hashlib.sha256(z.read(name)).hexdigest()==sha,name
               z.extractall('app')
           PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
       - name: Test actual Linux candidate without source, AI or Discord calls
         working-directory: app
@@ -50,3 +53,43 @@ jobs:
 
 
 
+
+      - name: Prepare immutable offline models
+        run: node bootstrap-recognition.mjs
+        env:
+          RECOGNITION_ASSETS_REQUIRED: '1'
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Install matching bounded CPU recognition runtime
+        run: |
+          python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r app/recognition/requirements-linux.txt 'psutil==7.2.2'
+      - name: Install exact qualified immutable reference bank
+        run: node prepare-qualified-bank.mjs
+        env:
+          APPROVED_PACKAGE_SHA: be1f22a3acab75ecb20ab78efd182ed614c0dc51d870b3a86a634937568ed866
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify recognition gates, retained results and real missed sources
+        run: |
+          python -m unittest discover -s app/recognition/skin-core -p 'test_fixed_review.py'
+          node --test app/recognition/fixed-proof.test.mjs
+          python app/recognition/fixed_review_acceptance.py --phase gates --output dec06-gates.json
+          python app/recognition/fixed_review_acceptance.py --phase pipeline --output dec06-pipeline.json
+          node app/recognition/verify_fixed_acceptance.mjs dec06-pipeline.json dec06-gates.json
+          python app/recognition/art_review_acceptance.py dec06-art.json
+        env:
+          YOLO_AUTOINSTALL: 'false'
+          OMP_NUM_THREADS: '2'
+          PYTHONUTF8: '1'
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+      - name: Save qualification evidence in existing private storage
+        if: always()
+        run: node save-dec06-qualification.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
