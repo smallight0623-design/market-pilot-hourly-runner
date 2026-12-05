@@ -1,0 +1,26 @@
+[
+  {
+    "release": "09c695975af66b4ab3a1f0d9b8bae8cd4d5b953846e1607c6b860688e93910d9",
+    "qualificationRun": "47556176307",
+    "pipelineHash": "925f8a70c5ca5b1e5adcad9a931766cbe3591776ecb47e6ca17db0e62a51116b",
+    "documentHash": "748cfff07f916e00ebcfe00ea575255fb71fc39c25e9c93ef091322ba0097530",
+    "id": "2421041916",
+    "messageId": "1578498301811097730",
+    "sourceContentHash": "26cb1d135f47f58b50514d0288669620fd2ee25f3fed4bb0f86c4fdf4a0000b7",
+    "imageSha": "5ae3907f2e355a48ca6bddda647a6f747cdfe936583cfdf0dde7cc3535810b8f",
+    "requiredId": "intake-ec02d486eaf70f4c2748125b",
+    "fixture": "fixtures/2421041916-liliana.webp"
+  },
+  {
+    "release": "09c695975af66b4ab3a1f0d9b8bae8cd4d5b953846e1607c6b860688e93910d9",
+    "qualificationRun": "47556176307",
+    "pipelineHash": "925f8a70c5ca5b1e5adcad9a931766cbe3591776ecb47e6ca17db0e62a51116b",
+    "documentHash": "748cfff07f916e00ebcfe00ea575255fb71fc39c25e9c93ef091322ba0097530",
+    "id": "2421042376",
+    "messageId": "1578513719384744137",
+    "sourceContentHash": "7d88c47b13fcb51b1200c8913f5fea259170db0bf8da915f0083eff35d234545",
+    "imageSha": "876da8ee024734706453d57d22375a7d873496896c6ecd5c97fb29203658b0e3",
+    "requiredId": "intake-107a1fba68fcca2d684cc7a2",
+    "fixture": "fixtures/2421042376-lando.webp"
+  }
+]
