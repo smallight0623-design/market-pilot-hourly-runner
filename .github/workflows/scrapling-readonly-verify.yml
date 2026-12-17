@@ -1,0 +1,35 @@
+name: Verify free Scrapling 8591 reads without production writes
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'scrapling[fetchers]==0.5.4'
+      - name: Read six catalogue ranges and saved-source identities without credentials
+        run: python scrapling-probe.py --output probe-private --rounds 1 --pages 2 > "$RUNNER_TEMP/scrapling.log" 2>&1
+      - name: Print only aggregate results
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('probe-private/report.private.json').read_bytes());rows=r['observations']
+          print(json.dumps(dict(requests=len(rows),http200=sum(x.get('status')==200 for x in rows),errors=[x.get('error') for x in rows if x.get('error')],readableLists=sum(x.get('pageHasProductRows',False) and bool(x.get('ids')) for x in rows),details=sum(x['kind']=='detail' for x in rows),paidRequests=r['paidRequests'],productionWrites=r['productionWrites'],discordCalls=r['discordCalls'])))
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Save evidence only to isolated private diagnostic objects
+        run: node save-scrapling-probe.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
