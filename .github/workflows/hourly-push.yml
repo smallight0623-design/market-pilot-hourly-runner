@@ -17,7 +17,7 @@ permissions:
   contents: read
 jobs:
   collection:
-    if: ${{ vars.PAID_8591_ENABLED != 'false' }}
+    if: ${{ vars.PAID_8591_ENABLED != 'false' || vars.FREE_8591_COLLECTION_ENABLED == 'true' || vars.FREE_8591_PUBLISH_ENABLED == 'true' }}
     name: Account discovery and snapshot collection
     concurrency:
       group: market-pilot-account-collector
@@ -57,6 +57,15 @@ jobs:
                   assert p.name != '.env' and (x.external_attr >> 16) & 0o170000 != 0o120000
               z.extractall('app')
           PY
+      - uses: actions/setup-python@v5
+        if: ${{ vars.FREE_8591_COLLECTION_ENABLED == 'true' || vars.FREE_8591_PUBLISH_ENABLED == 'true' }}
+        with:
+          python-version: '3.12'
+      - name: Install isolated native free reader without changing recognition runtime
+        if: ${{ vars.FREE_8591_COLLECTION_ENABLED == 'true' || vars.FREE_8591_PUBLISH_ENABLED == 'true' }}
+        run: |
+          python -m venv .scrapling-venv
+          .scrapling-venv/bin/python -m pip install -r app/scrapling/requirements.txt > "$RUNNER_TEMP/free-reader-install.log" 2>&1
       - name: Verify split account pipeline contract before work
         run: node --input-type=module -e "import assert from 'node:assert/strict';import {accountTiming} from './app/hourly/execution.mjs';assert.equal(accountTiming('analyze').workMs,50*60000);assert.equal(accountTiming('collect').newWorkMs,23*60000);"
       - name: Install application dependencies
@@ -98,8 +107,9 @@ jobs:
           exit "$result"
         env:
           ACCOUNT_WORK_ROLE: collect
-          DETAIL_PROVIDER: scrappey
-          SCRAPPEY_API_KEY: ${{ secrets.SCRAPPEY_API_KEY }}
+          SCRAPLING_PYTHON: ${{ github.workspace }}/.scrapling-venv/bin/python
+          DETAIL_PROVIDER: ${{ (vars.FREE_8591_COLLECTION_ENABLED == 'true' || vars.FREE_8591_PUBLISH_ENABLED == 'true') && 'scrapling' || 'scrappey' }}
+          SCRAPPEY_API_KEY: ${{ vars.PAID_8591_ENABLED != 'false' && secrets.SCRAPPEY_API_KEY || '' }}
           MARKET_BROWSER_CHANNEL: chrome
           EXECUTION_MODE: ${{ inputs.execution_mode }}
           SCHEDULED_FOR: ${{ inputs.scheduled_for }}
@@ -113,7 +123,7 @@ jobs:
           DISCORD_APPLICATION_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
           DISCORD_ROUTING_KEY: ${{ secrets.DISCORD_ROUTING_KEY }}
   hourly:
-    if: ${{ vars.PAID_8591_ENABLED != 'false' && contains(inputs.scheduled_for, ':00:00.000Z') }}
+    if: ${{ (vars.PAID_8591_ENABLED != 'false' || vars.FREE_8591_PUBLISH_ENABLED == 'true') && contains(inputs.scheduled_for, ':00:00.000Z') }}
     concurrency:
       group: market-pilot-single-cloud-publisher
       cancel-in-progress: false
@@ -231,8 +241,8 @@ jobs:
           exit "$result"
         env:
           ACCOUNT_WORK_ROLE: analyze
-          DETAIL_PROVIDER: scrappey
-          SCRAPPEY_API_KEY: ${{ secrets.SCRAPPEY_API_KEY }}
+          DETAIL_PROVIDER: ${{ (vars.FREE_8591_COLLECTION_ENABLED == 'true' || vars.FREE_8591_PUBLISH_ENABLED == 'true') && 'scrapling' || 'scrappey' }}
+          SCRAPPEY_API_KEY: ${{ vars.PAID_8591_ENABLED != 'false' && secrets.SCRAPPEY_API_KEY || '' }}
           ADOPTED_RECOGNITION: v1
           SELECTIVE_LOCAL_ANALYSIS: ${{ vars.SELECTIVE_LOCAL_ANALYSIS }}
           HOURLY_GAP_REPORTS: ${{ vars.HOURLY_GAP_REPORTS }}
