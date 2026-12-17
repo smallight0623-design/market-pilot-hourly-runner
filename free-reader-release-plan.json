@@ -1,1 +1,25 @@
-{"before": "e64f8792cb41bd51b1b03fb86006d733323e122a28af84751e5cce6cb8904005", "after": "2db69ff041241f6edcb4759ca2c2ccbdb1e48d98cab3367408884e9a48c2ca4f", "requireRecognitionBankIdentity": true, "nativeQualification": "50043755977", "nativeBaseline": "e64f8792cb41bd51b1b03fb86006d733323e122a28af84751e5cce6cb8904005", "qualificationWorkflow": ".github/workflows/scrapling-hybrid-memory-verify.yml", "qualificationDownloader": "download-memory-candidate.mjs", "memoryQualification": "50054564231", "memoryReportHash": "297a429c4e18159627c9f2ab6beba20cba3e396257fd6e15b1df36b01ebb4efb", "allowedChanges": ["hourly/main.mjs", "hourly/runner.mjs", "recognition-release-manifest.json", "scrapling/collector-view.mjs", "scrapling/collector-view.test.mjs", "scrapling/live-reader.mjs"]}
+{
+  "before": "2db69ff041241f6edcb4759ca2c2ccbdb1e48d98cab3367408884e9a48c2ca4f",
+  "after": "d4c7c61a47a15e9fc8d638aacb9b8315a0d21d3fdd090f308ca2214218783646",
+  "requireRecognitionBankIdentity": true,
+  "nativeQualification": "50043755977",
+  "nativeBaseline": "e64f8792cb41bd51b1b03fb86006d733323e122a28af84751e5cce6cb8904005",
+  "qualificationWorkflow": ".github/workflows/storage-efficiency-verify.yml",
+  "qualificationDownloader": "download-storage-candidate.mjs",
+  "memoryQualification": "50086567710",
+  "memoryReportHash": "1b73c35acb672b6e27ee64cb28e944223e6b666811425e1050c19d87bfb74b69",
+  "allowedChanges": [
+    "cloud-state/commit-gate.test.mjs",
+    "cloud-state/object-store.mjs",
+    "cloud-state/segment-encoding-cache.mjs",
+    "cloud-state/segment-encoding-cache.test.mjs",
+    "cloud-state/snapshot-segments.mjs",
+    "hourly/free-list-checkpoint.test.mjs",
+    "hourly/head-scan.mjs",
+    "hourly/live.mjs",
+    "hourly/runner.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "memoryQualificationWorkflow": ".github/workflows/storage-efficiency-verify.yml",
+  "memoryQualificationDownloader": "download-storage-candidate.mjs"
+}
