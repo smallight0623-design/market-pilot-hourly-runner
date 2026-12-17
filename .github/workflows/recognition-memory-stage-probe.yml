@@ -1,0 +1,82 @@
+name: Inspect recognition memory by stage without live calls
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Download verified candidate
+        run: node bootstrap.mjs
+        env:
+          APPROVED_PACKAGE_SHA: baed9cbfba66d0029eb2f1ca98faf0ac30a60a2826badd4b4c4dd8c51fec2f36
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify and extract immutable application
+        run: |
+          python - <<'PY'
+          import zipfile,pathlib,json,hashlib
+          with zipfile.ZipFile('hourly-package.zip') as z:
+              assert sum(i.file_size for i in z.infolist())<=192*1024*1024
+              for i in z.infolist():
+                  p=pathlib.PurePosixPath(i.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and ':' not in i.filename and chr(92) not in i.filename
+                  assert p.name!='.env' and 'node_modules' not in p.parts
+                  assert (i.external_attr>>16)&0o170000!=0o120000
+              m=json.loads(z.read('recognition-release-manifest.json'))
+              for name,sha in m['files'].items():
+                  assert hashlib.sha256(z.read(name)).hexdigest()==sha,name
+              z.extractall('app')
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - name: Test actual Linux candidate without source, AI or Discord calls
+        working-directory: app
+        run: |
+          node --test alerts/*.test.mjs hourly/*.test.mjs gifts/*.test.mjs scrappey/*.test.mjs cloud-state/*.test.mjs favorites/*.test.mjs resource-library/possible-resources.test.mjs > "$RUNNER_TEMP/facebook-health-tests.log" 2>&1 || { grep -A30 -B20 'not ok' "$RUNNER_TEMP/facebook-health-tests.log"; tail -10 "$RUNNER_TEMP/facebook-health-tests.log"; exit 1; }
+          tail -10 "$RUNNER_TEMP/facebook-health-tests.log"
+          node --check hourly/main.mjs
+          node --check gifts/main.mjs
+          node --check gifts/live.mjs
+          node --test ../execution-health.test.mjs ../release-binding-check.test.mjs ../promotion-policy.test.mjs
+          node --test ../parallel-workflow.test.mjs
+
+
+
+
+      - name: Prepare immutable offline models
+        run: node bootstrap-recognition.mjs
+        env:
+          RECOGNITION_ASSETS_REQUIRED: '1'
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Install matching bounded CPU recognition runtime
+        run: |
+          python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r app/recognition/requirements-linux.txt 'psutil==7.2.2'
+      - name: Install exact qualified immutable reference bank
+        run: node prepare-qualified-bank.mjs
+        env:
+          APPROVED_PACKAGE_SHA: baed9cbfba66d0029eb2f1ca98faf0ac30a60a2826badd4b4c4dd8c51fec2f36
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Run one existing saved source with stage memory evidence
+        run: python recognition-memory-stage-probe.py
+        env:
+          YOLO_AUTOINSTALL: 'false'
+          OMP_NUM_THREADS: '2'
+          PYTHONUTF8: '1'
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
