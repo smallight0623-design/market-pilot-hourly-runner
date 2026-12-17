@@ -54,7 +54,8 @@ jobs:
       - name: Check ranking and single-delivery protections
         run: node --test app/daily-cp/*.test.mjs
       - name: Build or publish last 24 hours model CP ranking
-        run: node app/daily-cp/main.mjs
+        run: |
+          node --input-type=module -e "import {main} from './app/daily-cp/main.mjs';try{const r=await main();console.log(JSON.stringify(r));if(r.status==='requires_review_no_retry')process.exitCode=2;}catch(e){const safe=['storage_trial_budget_exceeded','snapshot_segment_invalid','snapshot_segment_checksum_failed','configuration_release_mismatch','snapshot_too_large'];console.error(JSON.stringify({status:'daily_cp_requires_review',code:safe.includes(e.message)?e.message:'unclassified',name:e.name}));process.exitCode=1;}"
         env:
           DAILY_CP_MODE: ${{ inputs.mode == 'consolidate' && 'publish' || inputs.mode || 'publish' }}
           DAILY_CP_ENABLED: 'true'
