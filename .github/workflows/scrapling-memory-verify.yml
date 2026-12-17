@@ -1,0 +1,69 @@
+name: Qualify source memory with a full production-size isolated fixture
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Download sealed isolated candidate and prior source URL evidence
+        run: node download-memory-candidate.mjs && node download-memory-fixture.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify all manifest bytes and safe paths before extraction
+        run: |
+          python - <<'PY'
+          import zipfile,pathlib,json,hashlib
+          with zipfile.ZipFile('hourly-package.zip') as z:
+            assert sum(i.file_size for i in z.infolist())<=192*1024*1024
+            for i in z.infolist():
+              p=pathlib.PurePosixPath(i.filename)
+              assert not p.is_absolute() and '..' not in p.parts and ':' not in i.filename and chr(92) not in i.filename
+              assert p.name!='.env' and 'node_modules' not in p.parts
+              assert (i.external_attr>>16)&0o170000!=0o120000
+            m=json.loads(z.read('recognition-release-manifest.json'))
+            for n,h in m['files'].items():assert hashlib.sha256(z.read(n)).hexdigest()==h,n
+            z.extractall('app')
+          with zipfile.ZipFile('before.zip') as z:
+            pathlib.Path('app/scrapling/memory-before-reader.mjs').write_bytes(z.read('scrapling/live-reader.mjs'))
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m venv .scrapling-venv && .scrapling-venv/bin/python -m pip install -r app/scrapling/requirements.txt
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - name: Check unrelated business protections and native failure paths
+        working-directory: app
+        run: |
+          node --test scrappey/*.test.mjs scrapling/*.test.mjs hourly/*.test.mjs cloud-state/*.test.mjs facebook/*.test.mjs sale-context.test.mjs > "$RUNNER_TEMP/native-tests.log" 2>&1 || { tail -50 "$RUNNER_TEMP/native-tests.log"; exit 1; }
+          tail -8 "$RUNNER_TEMP/native-tests.log"
+          ../.scrapling-venv/bin/python -m unittest discover -s scrapling -p 'test_*.py'
+      - name: Reproduce baseline and qualify bounded collector under the existing heap limit
+        run: |
+          set +e
+          /usr/bin/time -f 'max_rss_kib=%M' -o "$RUNNER_TEMP/before-rss.log" node --max-old-space-size=3072 --expose-gc verify-native-memory.mjs before > "$RUNNER_TEMP/before-memory.log" 2>&1
+          before_exit=$?
+          set -e
+          echo "baseline_exit=$before_exit"
+          cat "$RUNNER_TEMP/before-rss.log"
+          /usr/bin/time -f 'max_rss_kib=%M' -o "$RUNNER_TEMP/fixed-rss.log" node --max-old-space-size=3072 --expose-gc verify-native-memory.mjs fixed > "$RUNNER_TEMP/fixed-memory.log" 2>&1 || { tail -15 "$RUNNER_TEMP/fixed-memory.log"; exit 1; }
+          cat "$RUNNER_TEMP/fixed-rss.log"
+          tail -2 "$RUNNER_TEMP/fixed-memory.log"
+          BASELINE_EXIT="$before_exit" node --input-type=module -e "import fs from'node:fs/promises';const fixed=JSON.parse(await fs.readFile('probe-private/memory-fixed.private.json'));await fs.writeFile('probe-private/soak.private.json',JSON.stringify({candidate:'2db69ff041241f6edcb4759ca2c2ccbdb1e48d98cab3367408884e9a48c2ca4f',baselineExit:Number(process.env.BASELINE_EXIT),fixed,sourceCalls:0,productionWrites:0,paidRequests:0}));"
+      - name: Save only isolated diagnostic evidence
+        if: ${{ always() && !cancelled() }}
+        run: test ! -f probe-private/soak.private.json || node save-scrapling-soak.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+

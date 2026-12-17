@@ -1,0 +1,6 @@
+import fs from'node:fs/promises';import assert from'node:assert/strict';import{createHash}from'node:crypto';import{S3Client,GetObjectCommand}from'@aws-sdk/client-s3';
+const e=process.env,s=new S3Client({endpoint:e.R2_ENDPOINT,region:'auto',forcePathStyle:true,maxAttempts:1,credentials:{accessKeyId:e.R2_ACCESS_KEY_ID,secretAccessKey:e.R2_SECRET_ACCESS_KEY}});
+async function get(h){const r=await s.send(new GetObjectCommand({Bucket:'market-pilot-state-trial',Key:'diagnostics/scrapling-20261217/'+h+'.blob'}));const b=Buffer.from(await r.Body.transformToByteArray());assert.equal(createHash('sha256').update(b).digest('hex'),h);return b;}
+try{await fs.writeFile('hourly-package.zip',await get('2db69ff041241f6edcb4759ca2c2ccbdb1e48d98cab3367408884e9a48c2ca4f'));const report=JSON.parse(await get('39a5cd57ce55010d55d7d23c302664ea170363459c599b38f5ac5453039709e4'));const urls=[...new Set(report.rounds[0].observations.filter(o=>o.kind==='detail'&&o.status===200).map(o=>o.url))];assert.equal(urls.length,6);assert(urls.every(u=>/^https:\/\/www\.8591\.com\.tw\/v3\/mall\/detail\/\d+$/.test(u)));await fs.writeFile('native-urls.private.json',JSON.stringify(urls));console.log(JSON.stringify({verified:true,candidate:'2db69ff041241f6edcb4759ca2c2ccbdb1e48d98cab3367408884e9a48c2ca4f',urls:urls.length,productionWrites:0}));}finally{s.destroy();}
+
+
