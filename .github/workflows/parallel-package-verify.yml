@@ -16,7 +16,7 @@ jobs:
       - name: Download verified candidate
         run: node bootstrap.mjs
         env:
-          APPROVED_PACKAGE_SHA: de165cce7746037e2d25d3a2d89b3357e5c4b2ef4bc98ae4bad144406416198e
+          APPROVED_PACKAGE_SHA: baed9cbfba66d0029eb2f1ca98faf0ac30a60a2826badd4b4c4dd8c51fec2f36
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
@@ -68,7 +68,7 @@ jobs:
       - name: Install exact qualified immutable reference bank
         run: node prepare-qualified-bank.mjs
         env:
-          APPROVED_PACKAGE_SHA: de165cce7746037e2d25d3a2d89b3357e5c4b2ef4bc98ae4bad144406416198e
+          APPROVED_PACKAGE_SHA: baed9cbfba66d0029eb2f1ca98faf0ac30a60a2826badd4b4c4dd8c51fec2f36
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
