@@ -17,6 +17,7 @@ permissions:
   contents: read
 jobs:
   collection:
+    if: ${{ vars.PAID_8591_ENABLED != 'false' }}
     name: Account discovery and snapshot collection
     concurrency:
       group: market-pilot-account-collector
@@ -112,7 +113,7 @@ jobs:
           DISCORD_APPLICATION_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
           DISCORD_ROUTING_KEY: ${{ secrets.DISCORD_ROUTING_KEY }}
   hourly:
-    if: ${{ contains(inputs.scheduled_for, ':00:00.000Z') }}
+    if: ${{ vars.PAID_8591_ENABLED != 'false' && contains(inputs.scheduled_for, ':00:00.000Z') }}
     concurrency:
       group: market-pilot-single-cloud-publisher
       cancel-in-progress: false
@@ -271,7 +272,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
   gifts:
-    if: ${{ vars.INDEPENDENT_GIFTS_ENABLED == 'true' && contains(inputs.scheduled_for, ':00:00.000Z') }}
+    if: ${{ vars.PAID_8591_ENABLED != 'false' && vars.INDEPENDENT_GIFTS_ENABLED == 'true' && contains(inputs.scheduled_for, ':00:00.000Z') }}
     name: Gifts independent collection and publishing
     concurrency:
       group: market-pilot-gifts-publisher
