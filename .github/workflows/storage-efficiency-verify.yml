@@ -58,7 +58,7 @@ jobs:
           /usr/bin/time -f 'max_rss_kib=%M' -o "$RUNNER_TEMP/fixed-rss.log" node --max-old-space-size=3072 --expose-gc verify-storage-efficiency.mjs fixed > "$RUNNER_TEMP/fixed-memory.log" 2>&1 || { tail -15 "$RUNNER_TEMP/fixed-memory.log"; exit 1; }
           cat "$RUNNER_TEMP/fixed-rss.log"
           tail -2 "$RUNNER_TEMP/fixed-memory.log"
-          BASELINE_EXIT="$before_exit" node --input-type=module -e "import fs from'node:fs/promises';const fixed=JSON.parse(await fs.readFile('probe-private/memory-fixed.private.json'));await fs.writeFile('probe-private/soak.private.json',JSON.stringify({candidate:'d28eb99d8a8e4d5661b629ff87e290c4e1ca82eb543f746ba2478486168000b0',baselineExit:Number(process.env.BASELINE_EXIT),fixed,sourceCalls:0,productionWrites:0,paidRequests:0}));"
+          BASELINE_EXIT="$before_exit" node --input-type=module -e "import fs from'node:fs/promises';const fixed=JSON.parse(await fs.readFile('probe-private/memory-fixed.private.json'));await fs.writeFile('probe-private/soak.private.json',JSON.stringify({candidate:'aa79dcd0fc07ad5d9a2b7312f8ba67eb6db9f4abdfeabe099fb10037fb160fd5',baselineExit:Number(process.env.BASELINE_EXIT),fixed,sourceCalls:0,productionWrites:0,paidRequests:0}));"
       - name: Save only isolated diagnostic evidence
         if: ${{ always() && !cancelled() }}
         run: test ! -f probe-private/soak.private.json || node save-scrapling-soak.mjs
