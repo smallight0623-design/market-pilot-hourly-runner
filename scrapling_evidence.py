@@ -1,5 +1,5 @@
 """Pure evidence extraction for the free-reader trial; never infers a sale."""
-import hashlib,json,re
+import calendar,hashlib,json,re
 from datetime import datetime,timedelta,timezone
 from urllib.parse import urlparse,parse_qs
 
@@ -17,11 +17,19 @@ def identity(node,expected):
  return values[0]if len(keys)==1 else None
 
 def interval(raw,observed):
- m=re.fullmatch(r'(\d+)\s*(秒|分鐘|小時|天)前',raw)
  now=datetime.fromisoformat(observed)
+ month=re.fullmatch(r'(\d+)個月前',raw)
+ if month:
+  age=int(month[1])
+  if not 0<=age<=1200:return None
+  def shift(n):
+   year,index=divmod(now.year*12+now.month-1-n,12)
+   return now.replace(year=year,month=index+1,day=min(now.day,calendar.monthrange(year,index+1)[1]))
+  return dict(start=shift(age+1).isoformat(),end=shift(age).isoformat())
+ m=re.fullmatch(r'(\d+)\s*(秒|分鐘|小時|天|週)前',raw)
  if raw=='剛剛':return dict(start=(now-timedelta(minutes=1)).isoformat(),end=observed)
  if not m:return None
- unit={'秒':1,'分鐘':60,'小時':3600,'天':86400}[m[2]];age=int(m[1])*unit
+ unit={'秒':1,'分鐘':60,'小時':3600,'天':86400,'週':604800}[m[2]];age=int(m[1])*unit
  return dict(start=(now-timedelta(seconds=age+unit)).isoformat(),end=(now-timedelta(seconds=age)).isoformat())
 
 def hydrated_rows(response):
@@ -54,7 +62,7 @@ def listing_rows(response,observed):
    m=re.fullmatch(r'(?:https://www\.8591\.com\.tw)?/v3/mall/detail/(\d+)(?:\?[^#]*)?',a.attrib.get('href',''))
    if m:ids.add(m[1])
   if len(ids)!=1:continue
-  key=next(iter(ids));im=identity(node,key);text=node.get_all_text(separator=' ',strip=True);labels=set(re.findall(r'((?:\d+\s*(?:秒|分鐘|小時|天)前)|剛剛)\s*刊登',text));label=next(iter(labels))if len(labels)==1 else None
+  key=next(iter(ids));im=identity(node,key);text=node.get_all_text(separator=' ',strip=True);labels=set(re.findall(r'((?:\d+\s*(?:秒|分鐘|小時|天|週|個月)前)|剛剛)\s*刊登',text));label=next(iter(labels))if len(labels)==1 else None
   title=node.css('a.show-title::text').get()or(im or{}).get('title')
   embedded=hydrated.get(key);identity_kind='source_im_link'if im else None
   if embedded and re.sub(r'\s+','',embedded.get('ware_title',''))==re.sub(r'\s+','',title or''):
@@ -62,7 +70,7 @@ def listing_rows(response,observed):
    if re.fullmatch(r'[0-9]{1,20}',seller)and isinstance(server.get('name'),str):
     if im and (im['sellerId']!=seller or im['serverLabel']!=server['name']):im=None;identity_kind='conflict'
     elif not im:im=dict(sellerId=seller,serverLabel=server['name'],price=embedded.get('ware_price'));identity_kind='source_hydration_id_title_bound'
-  price=(im or{}).get('price');price=int(price.replace(',',''))if isinstance(price,str)and re.fullmatch(r'[\d,]+',price)else None
+  price=(im or{}).get('price');price=int(str(price).replace(',',''))if isinstance(price,(str,int))and not isinstance(price,bool)and re.fullmatch(r'[\d,]+',str(price))else None
   rows.append(dict(id=key,sourceUrl='https://www.8591.com.tw/v3/mall/detail/'+key,title=title,askingPrice=price,sellerId=(im or{}).get('sellerId'),serverLabel=(im or{}).get('serverLabel'),publicationRaw=label,publicationInterval=interval(label,observed)if label else None,observedAt=observed,identityEvidence=identity_kind))
  return rows
 
