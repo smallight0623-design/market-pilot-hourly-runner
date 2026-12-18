@@ -1,16 +1,14 @@
 {
-  "before": "d4c7c61a47a15e9fc8d638aacb9b8315a0d21d3fdd090f308ca2214218783646",
-  "after": "727963978ae45cdee331f62980018d1bc0432034e185344f7f32c94c8eb59923",
+  "before": "727963978ae45cdee331f62980018d1bc0432034e185344f7f32c94c8eb59923",
+  "after": "137e6f194e18f244eb46d51594e615244e842be3a9adc0f0e6a8374297afd4bc",
   "requireRecognitionBankIdentity": true,
   "nativeQualification": "50043755977",
   "nativeBaseline": "e64f8792cb41bd51b1b03fb86006d733323e122a28af84751e5cce6cb8904005",
   "qualificationWorkflow": ".github/workflows/storage-efficiency-verify.yml",
   "qualificationDownloader": "download-storage-candidate.mjs",
-  "memoryQualification": "50123404403",
-  "memoryReportHash": "7328500b64174b8f41bfa2a9fbb1c124d69df31333cec9ac7be0978e2dba1040",
+  "memoryQualification": "50231426045",
+  "memoryReportHash": "4c76c969a66281a199d98d3b2fb4c7f26dd27dde0620fcfd924e7004a84dc01a",
   "allowedChanges": [
-    "cloud-state/object-store.mjs",
-    "cloud-state/storage.mjs",
     "hourly/free-list-checkpoint.test.mjs",
     "hourly/runner.mjs",
     "recognition-release-manifest.json"
