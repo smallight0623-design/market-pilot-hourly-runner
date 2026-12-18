@@ -1,0 +1,50 @@
+name: Verify Facebook bounded retry continuation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node materialize-fb-retry.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify exact FB-only delta and all sealed file hashes
+        run: |
+          python - <<'PY'
+          import json,zipfile,hashlib,base64
+          plan=json.load(open('fb-retry-delta-plan.json'))
+          recipe=json.loads(__import__('gzip').decompress(open('delta.gz','rb').read()))
+          base=open('baseline.zip','rb').read();chunks=[]
+          for p in recipe['parts']:
+            chunks.append(base64.b64decode(p['raw']) if 'raw' in p else base64.b64decode(p['prefix'])+base[p['offset']:p['offset']+p['length']])
+          chunks.append(base64.b64decode(recipe['tail']));candidate=b''.join(chunks)
+          assert hashlib.sha256(candidate).hexdigest()==plan['after']
+          open('candidate.zip','wb').write(candidate)
+          allowed={'facebook/cloud-runner.mjs','facebook/retry-continuation.mjs','facebook/retry-continuation.test.mjs','recognition-release-manifest.json'}
+          with zipfile.ZipFile('baseline.zip') as old, zipfile.ZipFile('candidate.zip') as new:
+            assert set(old.namelist())<=set(new.namelist())
+            changed={n for n in new.namelist() if n not in old.namelist() or new.read(n)!=old.read(n)}
+            assert changed==allowed,changed
+            for n in new.namelist():assert not n.startswith('/') and '..' not in n.split('/')
+            manifest=json.loads(new.read('recognition-release-manifest.json'))
+            for n,h in manifest['files'].items():assert hashlib.sha256(new.read(n)).hexdigest()==h,n
+            new.extractall('app')
+          print('Exact FB-only delta and manifest verified; no production changes')
+          PY
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - run: node --check app/facebook/cloud-runner.mjs
+      - name: Check source windows, quota, unknown intents, delivery and pause protections
+        working-directory: app
+        run: |
+          node --test facebook/*.test.mjs > "$RUNNER_TEMP/fb-retry-tests.log" 2>&1 || { tail -70 "$RUNNER_TEMP/fb-retry-tests.log"; exit 1; }
+          tail -8 "$RUNNER_TEMP/fb-retry-tests.log"
