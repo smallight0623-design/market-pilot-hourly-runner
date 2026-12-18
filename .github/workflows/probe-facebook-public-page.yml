@@ -1,0 +1,36 @@
+name: Compare public Facebook page with provider no-results
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node bootstrap.mjs
+        env:
+          APPROVED_PACKAGE_SHA: 29168837d3eadc1d09f79a2a7508219088cf16db4049c34860b82a7ad5384b7a
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - run: |
+          python - <<'PY'
+          import zipfile,pathlib,json,hashlib
+          with zipfile.ZipFile('hourly-package.zip') as z:
+            for n in z.namelist():assert not pathlib.PurePosixPath(n).is_absolute() and '..' not in n.split('/')
+            manifest=json.loads(z.read('recognition-release-manifest.json'))
+            for n,h in manifest['files'].items():assert hashlib.sha256(z.read(n)).hexdigest()==h
+            z.extractall('app')
+          PY
+      - run: npm ci --prefix app/cloud-trial --ignore-scripts --no-audit --no-fund
+      - run: node probe-facebook-public-page.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
