@@ -54,6 +54,12 @@ jobs:
         run: node --max-old-space-size=3072 --expose-gc verify-root-shell-equivalence.mjs
       - name: Alternate current production and candidate on the same full-size fixture
         run: node compare-save-read-memory.mjs
+      - name: Compare real immutable R2 reads on one frozen production state
+        run: node compare-network-read-cost.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
       - name: Save only isolated diagnostic evidence
         if: ${{ always() && !cancelled() }}
         run: test ! -f probe-private/soak.private.json || node save-scrapling-soak.mjs
