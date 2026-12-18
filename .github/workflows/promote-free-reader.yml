@@ -1,4 +1,4 @@
-name: Promote qualified native free-reader release
+name: Promote qualified saving and card latency release
 on:
   workflow_dispatch:
     inputs:
@@ -25,11 +25,11 @@ jobs:
       - name: Download verified candidate
         run: node bootstrap.mjs
         env:
-          APPROVED_PACKAGE_SHA: 137e6f194e18f244eb46d51594e615244e842be3a9adc0f0e6a8374297afd4bc
+          APPROVED_PACKAGE_SHA: 0c807dbe3b1a71394b34e9dcdb56b8fc454c19cabfc3b79889b1f2684d35e527
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - name: Verify source-only delta and unchanged bank and other feeds
+      - name: Verify exact saving and card delta with all business rules unchanged
         run: node verify-free-reader-delta.mjs
         env:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
