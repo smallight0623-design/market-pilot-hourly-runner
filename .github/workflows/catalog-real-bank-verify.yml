@@ -1,0 +1,56 @@
+name: Verify real catalog bank with memory-only publication
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Download verified candidate
+        run: node bootstrap.mjs
+        env:
+          APPROVED_PACKAGE_SHA: 932e9b0a9468076c4c793905e0619904300853de3d869e61a8ba8f42daef280a
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify and extract immutable application
+        run: |
+          python - <<'PY'
+          import zipfile,pathlib,json,hashlib
+          with zipfile.ZipFile('hourly-package.zip') as z:
+              assert sum(i.file_size for i in z.infolist())<=192*1024*1024
+              for i in z.infolist():
+                  p=pathlib.PurePosixPath(i.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and ':' not in i.filename and chr(92) not in i.filename
+                  assert p.name!='.env' and 'node_modules' not in p.parts
+                  assert (i.external_attr>>16)&0o170000!=0o120000
+              m=json.loads(z.read('recognition-release-manifest.json'))
+              for name,sha in m['files'].items():
+                  assert hashlib.sha256(z.read(name)).hexdigest()==sha,name
+              z.extractall('app')
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - run: python -m pip install 'numpy==2.5.4' 'Pillow==13.0.0' 'opencv-python==5.0.0.93'
+      - name: Install original verified bank in isolated workspace
+        run: node prepare-qualified-bank.mjs
+        env:
+          APPROVED_PACKAGE_SHA: 932e9b0a9468076c4c793905e0619904300853de3d869e61a8ba8f42daef280a
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Exercise real catalog data with all writes confined to memory
+        run: node verify-catalog-real-bank.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
