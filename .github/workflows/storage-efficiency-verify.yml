@@ -59,7 +59,7 @@ jobs:
           cat "$RUNNER_TEMP/fixed-rss.log"
           tail -2 "$RUNNER_TEMP/fixed-memory.log"
           tail -1 "$RUNNER_TEMP/before-memory.log"
-          BASELINE_EXIT="$before_exit" node --input-type=module -e "import fs from'node:fs/promises';const fixed=JSON.parse(await fs.readFile('probe-private/memory-fixed.private.json'));await fs.writeFile('probe-private/soak.private.json',JSON.stringify({candidate:'727963978ae45cdee331f62980018d1bc0432034e185344f7f32c94c8eb59923',baselineExit:Number(process.env.BASELINE_EXIT),fixed,sourceCalls:0,productionWrites:0,paidRequests:0}));"
+          BASELINE_EXIT="$before_exit" node --input-type=module -e "import fs from'node:fs/promises';const fixed=JSON.parse(await fs.readFile('probe-private/memory-fixed.private.json'));await fs.writeFile('probe-private/soak.private.json',JSON.stringify({candidate:'9560d7a55ae07cfd12202bf82a72216d8c06c480ffcf40eec8b10884fe179605',baselineExit:Number(process.env.BASELINE_EXIT),fixed,sourceCalls:0,productionWrites:0,paidRequests:0}));"
       - name: Save only isolated diagnostic evidence
         if: ${{ always() && !cancelled() }}
         run: test ! -f probe-private/soak.private.json || node save-scrapling-soak.mjs
