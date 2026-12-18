@@ -1,0 +1,6 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';import{spawnSync}from'node:child_process';import{downloadBundle}from'./bootstrap.mjs';import{assertCombinedDelta}from'./combined-delta-policy.mjs';
+const plan=JSON.parse(await fs.readFile('combined-release-plan.json'));
+await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:plan.before},{output:'combined-before.zip'});
+await downloadBundle({...process.env,APPROVED_PACKAGE_SHA:plan.recognitionBundle},{output:'combined-qualified.zip'});
+const code="import zipfile,json,hashlib\nout={}\nfor k,p in [('before','combined-before.zip'),('after','hourly-package.zip'),('qualified','combined-qualified.zip')]:\n with zipfile.ZipFile(p)as z:\n  assert len(z.namelist())==len(set(z.namelist()))\n  out[k]={n:hashlib.sha256(z.read(n)).hexdigest()for n in z.namelist()}\nprint(json.dumps(out))";
+const env=Object.fromEntries(['PATH','HOME','LANG','SystemRoot'].filter(k=>process.env[k]).map(k=>[k,process.env[k]]));const result=spawnSync('python',['-c',code],{encoding:'utf8',env,maxBuffer:2*1024*1024});assert.equal(result.status,0,'combined_delta_read_failed');console.log(JSON.stringify(assertCombinedDelta({...JSON.parse(result.stdout),allowedChanges:plan.allowedChanges})));

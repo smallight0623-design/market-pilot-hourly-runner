@@ -282,7 +282,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
   gifts:
-    if: ${{ vars.PAID_8591_ENABLED != 'false' && vars.INDEPENDENT_GIFTS_ENABLED == 'true' && contains(inputs.scheduled_for, ':00:00.000Z') }}
+    if: ${{ vars.FREE_GIFTS_ENABLED == 'true' && vars.INDEPENDENT_GIFTS_ENABLED == 'true' && contains(inputs.scheduled_for, ':00:00.000Z') }}
     name: Gifts independent collection and publishing
     concurrency:
       group: market-pilot-gifts-publisher
@@ -328,6 +328,11 @@ jobs:
           npm ci --prefix app/cloud-trial --ignore-scripts --no-audit --no-fund > "$RUNNER_TEMP/gift-browser-install.log" 2>&1
           cd app/cloud-trial
           node --input-type=module -e "import {chromium} from 'playwright';const b=await chromium.launch({channel:'chrome',headless:true,timeout:30000});await b.close();"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated free gift reader
+        run: python -m venv .scrapling-venv && .scrapling-venv/bin/python -m pip install -r app/scrapling/requirements.txt
       - name: Verify independent gift rules
         working-directory: app
         run: node --test gifts/*.test.mjs cloud-state/write-queue.test.mjs > "$RUNNER_TEMP/gift-tests.log" 2>&1
@@ -335,7 +340,8 @@ jobs:
         working-directory: app
         run: node --max-old-space-size=3072 gifts/main.mjs
         env:
-          SCRAPPEY_API_KEY: ${{ secrets.SCRAPPEY_API_KEY }}
+          PAID_8591_ENABLED: ${{ vars.PAID_8591_ENABLED }}
+          SCRAPLING_PYTHON: ${{ github.workspace }}/.scrapling-venv/bin/python
           MARKET_BROWSER_CHANNEL: chrome
           EXECUTION_MODE: ${{ inputs.execution_mode }}
           SCHEDULED_FOR: ${{ inputs.scheduled_for }}
