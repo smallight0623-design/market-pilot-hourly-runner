@@ -44,7 +44,7 @@ jobs:
       - name: Check unrelated business protections and native failure paths
         working-directory: app
         run: |
-          node --test --test-concurrency=2 scrappey/*.test.mjs scrapling/*.test.mjs hourly/*.test.mjs cloud-state/*.test.mjs facebook/*.test.mjs sale-context.test.mjs > "$RUNNER_TEMP/native-tests.log" 2>&1 || { tail -50 "$RUNNER_TEMP/native-tests.log"; exit 1; }
+          node --test --test-concurrency=2 scrappey/*.test.mjs scrapling/*.test.mjs hourly/*.test.mjs cloud-state/*.test.mjs facebook/*.test.mjs sale-context.test.mjs > "$RUNNER_TEMP/native-tests.log" 2>&1 || { python -c 'import os,pathlib;lines=pathlib.Path(os.environ["RUNNER_TEMP"]+"/native-tests.log").read_text().splitlines();[(print("\n".join(lines[i:i+32])))for i,line in enumerate(lines)if line.startswith("not ok")]'; tail -8 "$RUNNER_TEMP/native-tests.log"; exit 1; }
           tail -8 "$RUNNER_TEMP/native-tests.log"
           ../.scrapling-venv/bin/python -m unittest discover -s scrapling -p 'test_*.py'
       - name: Alternate current production and candidate on the same full-size fixture
