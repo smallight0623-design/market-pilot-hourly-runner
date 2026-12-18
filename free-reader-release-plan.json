@@ -1,21 +1,22 @@
 {
-  "before": "727963978ae45cdee331f62980018d1bc0432034e185344f7f32c94c8eb59923",
-  "after": "0c807dbe3b1a71394b34e9dcdb56b8fc454c19cabfc3b79889b1f2684d35e527",
+  "before": "0c807dbe3b1a71394b34e9dcdb56b8fc454c19cabfc3b79889b1f2684d35e527",
+  "after": "9bb80d6f686747e763bb1148e491a20c10214b36eb1579350eb59f7571b1230a",
   "requireRecognitionBankIdentity": true,
   "nativeQualification": "50043755977",
   "nativeBaseline": "e64f8792cb41bd51b1b03fb86006d733323e122a28af84751e5cce6cb8904005",
-  "qualificationWorkflow": ".github/workflows/save-card-memory-verify.yml",
-  "qualificationDownloader": "download-save-card-candidate.mjs",
-  "memoryQualification": "50286940522",
-  "memoryReportHash": "a738c11a340453239548dfc1a3235b3dd2e7326c079f0b0befa25b26bfd24f19",
+  "qualificationWorkflow": ".github/workflows/save-read-memory-verify.yml",
+  "qualificationDownloader": "download-save-read-candidate.mjs",
+  "memoryQualification": "50303460766",
+  "memoryReportHash": "1ce03581d4810db6c1d4c15d9e802ee548e8033b6de96c606a5291078e094290",
   "allowedChanges": [
-    "cloud-state/object-store.mjs",
-    "cloud-state/owned-state-cache.test.mjs",
-    "hourly/card-latency.test.mjs",
+    "cloud-state/snapshot-root-shell.test.mjs",
+    "cloud-state/snapshot-segments.mjs",
+    "hourly/card-read-views.mjs",
+    "hourly/card-read-views.test.mjs",
     "hourly/discord.mjs",
-    "hourly/runner.mjs",
+    "hourly/live.mjs",
     "recognition-release-manifest.json"
   ],
-  "memoryQualificationWorkflow": ".github/workflows/save-card-memory-verify.yml",
-  "memoryQualificationDownloader": "download-save-card-candidate.mjs"
+  "memoryQualificationWorkflow": ".github/workflows/save-read-memory-verify.yml",
+  "memoryQualificationDownloader": "download-save-read-candidate.mjs"
 }
