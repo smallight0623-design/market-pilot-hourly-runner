@@ -16,7 +16,7 @@ jobs:
       - name: Download verified candidate
         run: node bootstrap.mjs
         env:
-          APPROVED_PACKAGE_SHA: 932e9b0a9468076c4c793905e0619904300853de3d869e61a8ba8f42daef280a
+          APPROVED_PACKAGE_SHA: 9ff786e93a1a335ab79725330da12bd2bd4d99109f94d7e942d6a6ee10ab8f44
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
@@ -44,7 +44,7 @@ jobs:
       - name: Install original verified bank in isolated workspace
         run: node prepare-qualified-bank.mjs
         env:
-          APPROVED_PACKAGE_SHA: 932e9b0a9468076c4c793905e0619904300853de3d869e61a8ba8f42daef280a
+          APPROVED_PACKAGE_SHA: 9ff786e93a1a335ab79725330da12bd2bd4d99109f94d7e942d6a6ee10ab8f44
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
