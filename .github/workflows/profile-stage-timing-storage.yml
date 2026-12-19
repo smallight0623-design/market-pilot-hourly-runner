@@ -40,7 +40,10 @@ jobs:
           PY
       - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund && npm ci --prefix baseline-app/cloud-state --ignore-scripts --no-audit --no-fund
       - name: Profile four saves on the full isolated file-backed production-size fixture
-        run: node --max-old-space-size=3072 --expose-gc profile-stage-timing-storage.mjs
+        run: |
+          mkdir -p probe-private
+          node --max-old-space-size=3072 --expose-gc --cpu-prof --cpu-prof-interval=5000 --cpu-prof-dir=probe-private profile-stage-timing-storage.mjs
+          node summarize-storage-cpu-profile.mjs
       - name: Seal isolated CPU and memory profile evidence
         run: |
           node save-scrapling-soak.mjs
