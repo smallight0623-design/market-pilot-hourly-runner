@@ -6,7 +6,7 @@ on:
         type: choice
         required: true
         default: native
-        options: [native, ipv4]
+        options: [native, ipv4, compare]
 permissions:
   contents: read
 jobs:
