@@ -1,0 +1,24 @@
+{
+  "before": "66f985d92f12eaf0e93a00763e3fc77532e66b1f29ad450b4a254a307427063a",
+  "after": "c818b423c347217bd67206149a87bc2a1137a7e4df26ad3e63dd80c606c55587",
+  "requireRecognitionBankIdentity": true,
+  "nativeQualification": "50043755977",
+  "nativeBaseline": "e64f8792cb41bd51b1b03fb86006d733323e122a28af84751e5cce6cb8904005",
+  "qualificationWorkflow": ".github/workflows/verify-free-gifts-v2.yml",
+  "qualificationDownloader": "download-free-gifts-v2-candidate.mjs",
+  "memoryQualification": "50509384115",
+  "memoryReportHash": "36632fcd364038947376fd1f069671ca280075094511cc402b45d6272b7803d8",
+  "allowedChanges": [
+    "gifts/cloud.mjs",
+    "gifts/free-reader.mjs",
+    "gifts/free-reader.test.mjs",
+    "gifts/hourly.mjs",
+    "gifts/live.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "memoryQualificationWorkflow": ".github/workflows/verify-free-gifts-v2.yml",
+  "memoryQualificationDownloader": "download-free-gifts-v2-candidate.mjs",
+  "sourceQualification": "50509514360",
+  "sourceQualificationWorkflow": ".github/workflows/verify-free-gifts-v2-source.yml",
+  "sourceReportHash": "98e8fa6901838a7cd241c3dad4f5118c56de2c64e526d0a0a85c82df1edb6109"
+}
