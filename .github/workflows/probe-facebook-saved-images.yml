@@ -1,0 +1,40 @@
+name: Diagnose saved Facebook image preparation without delivery
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node bootstrap.mjs
+        env:
+          APPROVED_PACKAGE_SHA: 38cf02d8ac7f5dcea9e2fc446bdd12f639bc8fe6dbb20546d88c04ffb9366120
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Load only the checksummed production image reader
+        run: |
+          python - <<'PY'
+          import zipfile,pathlib,json,hashlib
+          with zipfile.ZipFile('hourly-package.zip') as z:
+            assert sum(i.file_size for i in z.infolist())<=192*1024*1024
+            m=json.loads(z.read('recognition-release-manifest.json'))
+            n='facebook/cloud-photo-source.mjs'
+            b=z.read(n)
+            assert hashlib.sha256(b).hexdigest()==m['files'][n]
+            p=pathlib.Path('app')/n
+            p.parent.mkdir(parents=True,exist_ok=True)
+            p.write_bytes(b)
+          PY
+      - run: node probe-facebook-saved-images.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
