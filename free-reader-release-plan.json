@@ -1,22 +1,19 @@
 {
-  "before": "3f788455190c887b43325038cde2b5b0d805bfe21d8169de24fb44eccc03f152",
-  "after": "9ce5dd19b128237b8586d0ee89e1ae4a9596234e267cc21632b92f3c626fb09a",
+  "before": "9ce5dd19b128237b8586d0ee89e1ae4a9596234e267cc21632b92f3c626fb09a",
+  "after": "66f985d92f12eaf0e93a00763e3fc77532e66b1f29ad450b4a254a307427063a",
   "requireRecognitionBankIdentity": true,
   "nativeQualification": "50043755977",
   "nativeBaseline": "e64f8792cb41bd51b1b03fb86006d733323e122a28af84751e5cce6cb8904005",
-  "qualificationWorkflow": ".github/workflows/verify-stage-timing.yml",
-  "qualificationDownloader": "download-stage-timing-candidate.mjs",
-  "memoryQualification": "50471384719",
-  "memoryReportHash": "99b73e25e5dc8968e0388ed508fa5d37393d66e88f3439016af5298db34c0df1",
+  "qualificationWorkflow": ".github/workflows/verify-live-ready.yml",
+  "qualificationDownloader": "download-live-ready-candidate.mjs",
+  "memoryQualification": "50502629665",
+  "memoryReportHash": "0ee9060f17979b1ab8e9cd6c4919573b96491b32330892bd38525e0e2e83e4ba",
   "allowedChanges": [
-    "cloud-state/observed-input.mjs",
-    "hourly/item-timing.mjs",
-    "hourly/item-timing.test.mjs",
-    "hourly/live.mjs",
+    "hourly/live-ready-pool.mjs",
+    "hourly/live-ready-pool.test.mjs",
     "hourly/runner.mjs",
-    "recognition-release-manifest.json",
-    "scrapling/live-reader.mjs"
+    "recognition-release-manifest.json"
   ],
-  "memoryQualificationWorkflow": ".github/workflows/verify-stage-timing.yml",
-  "memoryQualificationDownloader": "download-stage-timing-candidate.mjs"
+  "memoryQualificationWorkflow": ".github/workflows/verify-live-ready.yml",
+  "memoryQualificationDownloader": "download-live-ready-candidate.mjs"
 }
