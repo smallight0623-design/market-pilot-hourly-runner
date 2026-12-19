@@ -16,6 +16,7 @@ permissions:
   contents: read
 jobs:
   facebook:
+    if: ${{ vars.PAID_FB_COLLECTION_ENABLED == 'true' }}
     permissions:
       contents: read
       actions: read

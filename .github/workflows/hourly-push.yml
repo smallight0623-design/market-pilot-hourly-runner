@@ -352,7 +352,7 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
           DISCORD_ROUTING_KEY: ${{ secrets.DISCORD_ROUTING_KEY }}
   facebook:
-    if: ${{ contains(inputs.scheduled_for, ':00:00.000Z') }}
+    if: ${{ vars.PAID_FB_COLLECTION_ENABLED == 'true' && contains(inputs.scheduled_for, ':00:00.000Z') }}
     permissions:
       contents: read
       actions: read
