@@ -1,6 +1,12 @@
 name: Diagnose saved Facebook image preparation without delivery
 on:
   workflow_dispatch:
+    inputs:
+      network_mode:
+        type: choice
+        required: true
+        default: native
+        options: [native, ipv4]
 permissions:
   contents: read
 jobs:
@@ -35,6 +41,7 @@ jobs:
           PY
       - run: node probe-facebook-saved-images.mjs
         env:
+          IMAGE_NETWORK_MODE: ${{ inputs.network_mode }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
