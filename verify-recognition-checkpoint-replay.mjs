@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 import {S3Client,GetObjectCommand} from '@aws-sdk/client-s3';
 import {readRecognitionCheckpoint,saveRecognitionCheckpoint,validateCheckpointImages} from './app/hourly/recognition-checkpoint.mjs';
-import {prepareLocalAnalysis} from './app/hourly/live.mjs';
+import {prepareLocalAnalysis,createHourlyAdapter} from './app/hourly/live.mjs';
+import {loadWorkerConfig} from './app/cloud-state/worker-config.mjs';
 import {prepareLocalAnalysis as baselineDraft} from './baseline-app/hourly/live.mjs';
 import {snapshotFromCapture} from './app/cloud-state/observed-input.mjs';import {rowFromSnapshot} from './app/cloud-state/worker.mjs';import {preservePreparedDetail} from './app/hourly/local-source.mjs';
 import {operational} from './app/hourly/policy.mjs';import {digest} from './app/cloud-state/storage.mjs';import {validateModel,calculatePricing} from './app/pricing-model.mjs';import {buildPricingInventory} from './app/pricing-inventory.mjs';
@@ -21,5 +22,14 @@ try{
   assert.deepEqual(restored.adopted,f.adopted);assert.deepEqual(prepareLocalAnalysis(row,restored.hydrated.images,restored.adopted,f.library),before);
  }
  const pricing=validateModel(f.pricing.model,f.pricing.tiers),actual=calculatePricing(buildPricingInventory(f.actualRow),pricing),expected=calculatePricing(buildPricingInventory(before.row),pricing);assert.deepEqual(expected,actual);
- const report={status:'verified',candidate:plan.after,fixtureHash,images:20,resumeCycles:4,recognitionResultsExact:true,localDraftExact:true,valuationExact:true,estimateTwd:actual.estimateTwd,checkpointBytes:f.entry.recognitionCheckpoint.bytes,maxRssKiB:process.resourceUsage().maxRSS,recognitionCallsOnResume:0,sourceCalls:0,paidRequests:0,aiCalls:0,discordCalls:0,productionWrites:0};assert(report.maxRssKiB<3*1024*1024);await fs.mkdir('probe-private',{recursive:true});await fs.writeFile('probe-private/recognition-checkpoint.private.json',JSON.stringify(report));console.log(JSON.stringify(report));
+ // Match normal runtime configuration installation in this disposable checkout.
+ for(const [file,language,value]of [['計價模型.md','pricing-model',f.pricing.model],['造型級別.md','skin-tiers',f.pricing.tiers]]){const p='app/'+file,text=await fs.readFile(p,'utf8'),re=new RegExp('```'+language+'\\s*\\r?\\n([\\s\\S]*?)\\r?\\n```','g');assert.equal([...text.matchAll(re)].length,1);await fs.writeFile(p,text.replace(re,'```'+language+'\n'+JSON.stringify(value)+'\n```'));}
+ await fs.writeFile('app/I015-統一資源庫/資源庫匯出.json',JSON.stringify(f.library));
+ const cfg=loadWorkerConfig('gpt-4.1'),adapterContext={release:plan.after,config:cfg.context,library:cfg.resourceLibraryHash,selective:'v1',routing:null,currency:'v1'};
+ state.metadata.hourly.lease={runId:'adapter-cache-replay',expiresAt:new Date(Date.now()+600000).toISOString()};
+ await saveRecognitionCheckpoint(store,f.entry,adapterContext,f.hydrated,f.adopted,'adapter-cache-replay');
+ store.read=async({select}={})=>({revision:1,data:select?select(state):structuredClone(state)});
+ let networkCalls=0;const adapter=await createHourlyAdapter({store,env:{DETAIL_PROVIDER:'scrapling',ADOPTED_RECOGNITION:'v1',SELECTIVE_LOCAL_ANALYSIS:'v1',LOCAL_CURRENCY_AUTHORITY:'v1',APPROVED_PACKAGE_SHA:plan.after},runId:'adapter-cache-replay',scheduledFor:new Date(Math.floor(Date.now()/3600000)*3600000).toISOString(),workRole:'analyze',fetcher:async()=>{networkCalls++;throw Error('unexpected_source_or_provider_request');},browserFactory:async()=>({newContext:async()=>({newPage:async()=>({close:async()=>{}})}),close:async()=>{}})});
+ try{const prepared=await adapter.prepareAnalysis(structuredClone(f.entry),'adapter-cache-replay');assert.equal(prepared.analysisMode,'local');assert.deepEqual(prepared.localRow.analysis.currencyPattern,f.adopted);assert.deepEqual(calculatePricing(buildPricingInventory(prepared.localRow),pricing),actual);assert.equal(networkCalls,0);}finally{await adapter.close();}
+ const report={status:'verified',candidate:plan.after,fixtureHash,images:20,resumeCycles:4,defaultAdapterResumeVerified:true,recognitionResultsExact:true,localDraftExact:true,valuationExact:true,estimateTwd:actual.estimateTwd,checkpointBytes:f.entry.recognitionCheckpoint.bytes,maxRssKiB:process.resourceUsage().maxRSS,recognitionCallsOnResume:0,sourceCalls:0,paidRequests:0,aiCalls:0,discordCalls:0,productionWrites:0};assert(report.maxRssKiB<3*1024*1024);await fs.mkdir('probe-private',{recursive:true});await fs.writeFile('probe-private/recognition-checkpoint.private.json',JSON.stringify(report));console.log(JSON.stringify(report));
 }finally{s.destroy();}
