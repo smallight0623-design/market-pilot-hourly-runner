@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{safeItemTiming}from'./item-stage-diagnostics.mjs';
+const value={event:'item_stage_timing',version:1,id:'123',runId:'collect-123',scope:'collector',stage:'detail_fetch',startedAt:'2026-12-19T09:00:00.000Z',finishedAt:'2026-12-19T09:00:01.000Z',elapsedMs:1000,status:'completed'};
+test('only machine-generated timing fields reach public output',()=>{assert.deepEqual(safeItemTiming({...value,token:'secret',text:'seller prose',webhook:'secret'}),value);});
+test('unexpected stage, identifiers, dates or measurements never become public diagnostics',()=>{for(const patch of [{stage:'secret_value'},{scope:'secret'},{id:'credential'},{elapsedMs:Infinity},{elapsedMs:-1},{elapsedMs:86400001},{startedAt:'private text'},{runId:'https://secret.example/'}])assert.equal(safeItemTiming({...value,...patch}),null);});
