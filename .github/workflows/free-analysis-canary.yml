@@ -136,7 +136,7 @@ jobs:
         env:
           ACCOUNT_WORK_ROLE: analyze
           DETAIL_PROVIDER: ${{ (vars.FREE_8591_COLLECTION_ENABLED == 'true' || vars.FREE_8591_PUBLISH_ENABLED == 'true') && 'scrapling' || 'scrappey' }}
-          SCRAPPEY_API_KEY: ${{ vars.PAID_8591_ENABLED != 'false' && secrets.SCRAPPEY_API_KEY || '' }}
+          SCRAPPEY_API_KEY: ${{ vars.PAID_8591_ENABLED == 'true' && secrets.SCRAPPEY_API_KEY || '' }}
           ADOPTED_RECOGNITION: v1
           SELECTIVE_LOCAL_ANALYSIS: ${{ vars.SELECTIVE_LOCAL_ANALYSIS }}
           HOURLY_GAP_REPORTS: ${{ vars.HOURLY_GAP_REPORTS }}
