@@ -1,20 +1,21 @@
 {
-  "before": "29168837d3eadc1d09f79a2a7508219088cf16db4049c34860b82a7ad5384b7a",
-  "after": "6c641aec40e9c24a8740070078e3c98a87e3c0feaabd893db1eac8bace38c7ff",
+  "before": "6c641aec40e9c24a8740070078e3c98a87e3c0feaabd893db1eac8bace38c7ff",
+  "after": "3f788455190c887b43325038cde2b5b0d805bfe21d8169de24fb44eccc03f152",
   "requireRecognitionBankIdentity": true,
   "nativeQualification": "50043755977",
   "nativeBaseline": "e64f8792cb41bd51b1b03fb86006d733323e122a28af84751e5cce6cb8904005",
-  "qualificationWorkflow": ".github/workflows/save-read-memory-verify.yml",
-  "qualificationDownloader": "download-save-read-candidate.mjs",
-  "memoryQualification": "50345970824",
-  "memoryReportHash": "e27c5047a8b21a081c2349cfb6f391dc80280c3ee22eaa8d0541ef0603c813a2",
+  "qualificationWorkflow": ".github/workflows/verify-recognition-checkpoint.yml",
+  "qualificationDownloader": "download-recognition-checkpoint-candidate.mjs",
+  "memoryQualification": "50449758322",
+  "memoryReportHash": "bc0ecf34a47185bb7226573ad222c6375094fb445728024ef8e4b2b702a98d8e",
   "allowedChanges": [
-    "cloud-state/object-store.mjs",
-    "cloud-state/segment-prefetch.test.mjs",
-    "cloud-state/serialized-read-check.mjs",
-    "cloud-state/snapshot-segments.mjs",
+    "hourly/live.mjs",
+    "hourly/runner.mjs",
+    "hourly/local-analysis.test.mjs",
+    "hourly/recognition-checkpoint.mjs",
+    "hourly/recognition-checkpoint.test.mjs",
     "recognition-release-manifest.json"
   ],
-  "memoryQualificationWorkflow": ".github/workflows/save-read-memory-verify.yml",
-  "memoryQualificationDownloader": "download-save-read-candidate.mjs"
+  "memoryQualificationWorkflow": ".github/workflows/verify-recognition-checkpoint.yml",
+  "memoryQualificationDownloader": "download-recognition-checkpoint-candidate.mjs"
 }
