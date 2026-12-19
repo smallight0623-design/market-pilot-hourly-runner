@@ -1,0 +1,56 @@
+name: Verify isolated Facebook image connection fallback
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node materialize-fb-retry.mjs fb-image-delta-plan.json
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify only the four approved image transport files differ
+        run: |
+          python - <<'PY'
+          import json,zipfile,hashlib,base64,gzip,pathlib
+          plan=json.load(open('fb-image-delta-plan.json'))
+          recipe=json.loads(gzip.decompress(open('delta.gz','rb').read()))
+          base=open('baseline.zip','rb').read()
+          candidate=b''.join(base64.b64decode(p['raw']) if 'raw'in p else base64.b64decode(p['prefix'])+base[p['offset']:p['offset']+p['length']] for p in recipe['parts'])+base64.b64decode(recipe['tail'])
+          assert hashlib.sha256(candidate).hexdigest()==plan['after']
+          open('candidate.zip','wb').write(candidate)
+          allowed={'facebook/cloud-photo-source.mjs','facebook/image-fetch.mjs','facebook/image-fetch.test.mjs','recognition-release-manifest.json'}
+          with zipfile.ZipFile('baseline.zip')as old,zipfile.ZipFile('candidate.zip')as new:
+            assert sum(i.file_size for i in new.infolist())<=192*1024*1024
+            assert set(old.namelist())<=set(new.namelist())
+            assert {n for n in new.namelist() if n not in old.namelist() or new.read(n)!=old.read(n)}==allowed
+            for i in new.infolist():
+              p=pathlib.PurePosixPath(i.filename)
+              assert not p.is_absolute() and '..' not in p.parts and ':' not in i.filename and chr(92) not in i.filename
+              assert p.name!='.env' and 'node_modules' not in p.parts and (i.external_attr>>16)&0o170000!=0o120000
+            m=json.loads(new.read('recognition-release-manifest.json'))
+            for n,h in m['files'].items():assert hashlib.sha256(new.read(n)).hexdigest()==h,n
+            new.extractall('app')
+          print('Exact FB image transport delta verified; all other application bytes preserved')
+          PY
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - name: Verify windows, quotas, recognition, delivery and pause protections
+        working-directory: app
+        run: |
+          node --test facebook/*.test.mjs > "$RUNNER_TEMP/fb-image-tests.log" 2>&1 || { tail -60 "$RUNNER_TEMP/fb-image-tests.log"; exit 1; }
+          tail -8 "$RUNNER_TEMP/fb-image-tests.log"
+      - name: Read the six original images using the exact candidate default reader
+        run: node verify-facebook-image-fallback.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
