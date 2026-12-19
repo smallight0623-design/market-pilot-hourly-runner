@@ -4,7 +4,7 @@ globalThis.fetch=async()=>{throw Error('recognition_timing_network_forbidden');}
 const f=JSON.parse(await fs.readFile('recognition-input/fixture.private.json')),images=await Promise.all(f.hydrated.images.map(async(_,i)=>({bytes:await fs.readFile('recognition-input/'+i+'.image')}))),groups=[];
 const sorted=xs=>xs.sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
 const semantic=r=>r.images.map(i=>({sourceSha256:i.sourceSha256,status:i.status,width:i.width,height:i.height,skins:sorted((i.skins?.matches??[]).map(m=>({id:m.libraryId,name:m.name}))),quantities:sorted((i.quantities?.matches??[]).map(m=>({key:m.key,value:m.quantity.value,exact:m.quantity.exact}))),currentRank:i.ranks?.current?.name??null,highestRank:i.ranks?.historicalHighest?.name??null}));
-async function userRss(){let total=0;for(const name of (await fs.readdir('/proc')).filter(x=>/^\d+$/.test(x))){try{const t=await fs.readFile('/proc/'+name+'/status','utf8');if(Number(t.match(/^Uid:\s+(\d+)/m)?.[1])===process.getuid())total+=Number(t.match(/^VmRSS:\s+(\d+)/m)?.[1]??0);}catch{}}return total;}
+async function userRss(){let total=0;for(const name of (await fs.readdir('/proc')).filter(x=>/^\d+$/.test(x))){try{const t=await fs.readFile('/proc/'+name+'/status','utf8');if(Number(t.match(/^Uid:\s+(\d+)/m)?.[1])===process.getuid())total+=Number(t.match(/^VmRSS:\s+(\d+)/m)?.[1]??0)*1024;}catch{}}return total;}
 await fs.mkdir('probe-private',{recursive:true});
 for(const [count,concurrency]of [[1,1],[20,1],[20,2]]){
  let peak=0;const start=performance.now(),timer=setInterval(()=>userRss().then(n=>peak=Math.max(peak,n)).catch(()=>{}),1000);const tasks=[];
