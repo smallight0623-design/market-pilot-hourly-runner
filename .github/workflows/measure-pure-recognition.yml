@@ -1,0 +1,77 @@
+name: Measure actual recognition time by image count and concurrency
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node download-stage-timing-candidate.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify exact seven-file timing-only delta and all other application bytes
+        run: |
+          python - <<'PY'
+          import zipfile,json,hashlib,pathlib
+          p=json.load(open('stage-timing-delta-plan.json'))
+          assert hashlib.sha256(open('hourly-package.zip','rb').read()).hexdigest()==p['after']
+          with zipfile.ZipFile('baseline.zip')as a,zipfile.ZipFile('hourly-package.zip')as b:
+            allowed={'hourly/live.mjs','hourly/runner.mjs','hourly/item-timing.mjs','hourly/item-timing.test.mjs','cloud-state/observed-input.mjs','scrapling/live-reader.mjs','recognition-release-manifest.json'}
+            assert {n for n in set(a.namelist())|set(b.namelist()) if (a.read(n)if n in a.namelist()else None)!=(b.read(n)if n in b.namelist()else None)}==allowed
+            for z,dest in [(a,'baseline-app'),(b,'app')]:
+              assert sum(i.file_size for i in z.infolist())<=192*1024*1024
+              for i in z.infolist():
+                n=pathlib.PurePosixPath(i.filename)
+                assert not n.is_absolute() and '..' not in n.parts and ':' not in i.filename and chr(92) not in i.filename
+                assert n.name!='.env' and 'node_modules' not in n.parts and (i.external_attr>>16)&0o170000!=0o120000
+              m=json.loads(z.read('recognition-release-manifest.json'))
+              for n,h in m['files'].items():assert hashlib.sha256(z.read(n)).hexdigest()==h,n
+              z.extractall(dest)
+          print('Recognition, valuation, alerts, Facebook and gifts bytes unchanged')
+          PY
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund && npm ci --prefix baseline-app/cloud-state --ignore-scripts --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: app/recognition/requirements-linux.txt
+      - name: Install the unchanged accepted CPU recognition runtime
+        run: |
+          python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu > "$RUNNER_TEMP/torch-install.log" 2>&1
+          python -m pip install -r app/recognition/requirements-linux.txt > "$RUNNER_TEMP/pattern-install.log" 2>&1
+      - name: Install verified packaged recognition assets
+        run: node bootstrap-recognition.mjs
+        env:
+          RECOGNITION_ASSETS_REQUIRED: '1'
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify twenty existing image blobs and the original matching bank
+        run: node prepare-recognition-timing-fixture.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Measure per-item recognition with one and two concurrent items
+        run: |
+          if ! node --max-old-space-size=6144 measure-pure-recognition.mjs > "$RUNNER_TEMP/recognition-timing-private.log" 2>&1; then
+            echo 'Recognition timing or semantic equality check failed; no production change.'
+            exit 1
+          fi
+          node --input-type=module -e "import fs from 'node:fs/promises';const p=JSON.parse(await fs.readFile('probe-private/soak.private.json'));console.log(JSON.stringify(p));"
+      - name: Seal verified recognition timing evidence
+        run: |
+          node save-scrapling-soak.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
