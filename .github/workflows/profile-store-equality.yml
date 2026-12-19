@@ -1,0 +1,55 @@
+name: Compare canonical storage equality in isolated full-size saves
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node materialize-store-equality.mjs && node download-store-equality-candidate.mjs && node download-root-shell-fixture.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify exact storage-only lab delta and unchanged application rules
+        run: |
+          python - <<'PY'
+          import zipfile,json,hashlib,pathlib
+          p=json.load(open('store-equality-delta-plan.json'))
+          assert hashlib.sha256(open('hourly-package.zip','rb').read()).hexdigest()==p['after']
+          with zipfile.ZipFile('baseline.zip')as a,zipfile.ZipFile('hourly-package.zip')as b:
+            allowed={'cloud-state/object-store.mjs','cloud-state/canonical-equality.mjs','cloud-state/canonical-equality.test.mjs','recognition-release-manifest.json'}
+            assert {n for n in set(a.namelist())|set(b.namelist()) if (a.read(n)if n in a.namelist()else None)!=(b.read(n)if n in b.namelist()else None)}==allowed
+            for z,dest in [(a,'baseline-app'),(b,'app')]:
+              assert sum(i.file_size for i in z.infolist())<=192*1024*1024
+              for i in z.infolist():
+                n=pathlib.PurePosixPath(i.filename)
+                assert not n.is_absolute() and '..' not in n.parts and ':' not in i.filename and chr(92) not in i.filename
+                assert n.name!='.env' and 'node_modules' not in n.parts and (i.external_attr>>16)&0o170000!=0o120000
+              m=json.loads(z.read('recognition-release-manifest.json'))
+              for n,h in m['files'].items():assert hashlib.sha256(z.read(n)).hexdigest()==h,n
+              z.extractall(dest)
+          print('Recognition, valuation, alerts, Facebook and gifts bytes unchanged')
+          PY
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund && npm ci --prefix baseline-app/cloud-state --ignore-scripts --no-audit --no-fund
+      - name: Verify account, storage, source and delivery protections
+        working-directory: app
+        run: |
+          node --test --test-concurrency=2 hourly/*.test.mjs cloud-state/*.test.mjs scrapling/*.test.mjs scrappey/*.test.mjs facebook/*.test.mjs sale-context.test.mjs source-context.test.mjs > "$RUNNER_TEMP/checkpoint-tests.log" 2>&1 || { tail -80 "$RUNNER_TEMP/checkpoint-tests.log"; exit 1; }
+          tail -8 "$RUNNER_TEMP/checkpoint-tests.log"
+      - name: Compare full-size file-backed saves in ABBA order
+        run: node profile-store-equality.mjs
+      - name: Seal isolated storage timing and full business-state equality evidence
+        run: |
+          node save-scrapling-soak.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
