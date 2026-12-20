@@ -1,0 +1,27 @@
+name: Restore controls if the abandoned gift drain executes late
+on:
+  workflow_run:
+    workflows: ['Drain account work for qualified gift coverage release']
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  restore:
+    if: ${{ github.event.workflow_run.id == 50666626809 && github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      # The existing helper restores only its exact, immutable saved pause via
+      # CAS. Unrelated console changes are never overwritten.
+      - run: node gift-list-drain.mjs
+        env:
+          DRAIN_OPERATION: resume
+          PAID_8591_ENABLED: ${{ vars.PAID_8591_ENABLED }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
