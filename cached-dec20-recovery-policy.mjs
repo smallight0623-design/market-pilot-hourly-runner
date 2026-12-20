@@ -6,7 +6,7 @@ export function recoverySources(data,now,{owner=null}={}){
  const op=data.metadata?.hourly;assert.equal(op?.publisherReleaseHash,sourceRelease);assert.equal(op.enabled,true);
  const lease=op.collectionLease;if(lease&&Date.parse(lease.expiresAt)>now)assert.equal(lease.runId,owner,'active_collector');
  return recoveryIds.map(id=>{
-  const candidate=op.candidates?.[id];assert.equal(candidate?.status,'pending','candidate_changed');assert(!candidate.prepared);assert(!op.records?.[id]?.messageId,'already_published');
+  const candidate=op.candidates?.[id];assert(candidate?.status==='pending'||candidate?.status==='awaiting_route'&&candidate.sourceRecovery?.owner==='cache-recovery-50598107654','candidate_changed');assert(!candidate.prepared);assert(!op.records?.[id]?.messageId,'already_published');
   assert(!Object.values(op.outbox??{}).some(x=>x.id===id&&['started','unknown','confirmed'].includes(x.status)),'delivery_already_exists');
   const rows=Object.values(op.freeDetailRequests??{}).filter(x=>x.id===id);assert(!rows.some(x=>['started','unknown'].includes(x.status)),'source_uncertain');
   const request=rows.find(x=>x.runId===sourceOwner&&x.status==='received'&&x.provider==='scrapling'&&x.paid===false);
