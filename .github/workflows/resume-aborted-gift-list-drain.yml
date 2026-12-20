@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   restore:
-    if: ${{ github.event.workflow_run.id == 50666626809 && github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event.workflow_run.id == 50666626809 }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -18,7 +18,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       # The existing helper restores only its exact, immutable saved pause via
       # CAS. Unrelated console changes are never overwritten.
-      - run: node gift-list-drain.mjs
+      - run: node --test abandoned-drain-policy.test.mjs
+      - run: node restore-abandoned-gift-list-drain.mjs
         env:
           DRAIN_OPERATION: resume
           PAID_8591_ENABLED: ${{ vars.PAID_8591_ENABLED }}

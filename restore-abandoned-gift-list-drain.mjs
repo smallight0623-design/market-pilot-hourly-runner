@@ -1,0 +1,5 @@
+import {S3Client,GetObjectCommand}from'@aws-sdk/client-s3';import{abandonedDrainDecision}from'./abandoned-drain-policy.mjs';
+const e=process.env,s=new S3Client({endpoint:e.R2_ENDPOINT,region:'auto',forcePathStyle:true,maxAttempts:1,credentials:{accessKeyId:e.R2_ACCESS_KEY_ID,secretAccessKey:e.R2_SECRET_ACCESS_KEY}}),prefix='i015-trial/hourly-live-v1/';
+async function get(key){try{const r=await s.send(new GetObjectCommand({Bucket:'market-pilot-state-trial',Key:prefix+key}));if(r.ContentLength>16384)throw Error('control_size');return Buffer.from(await r.Body.transformToByteArray());}catch(x){if(x.$metadata?.httpStatusCode===404||x.name==='NoSuchKey')return null;throw x;}}
+let decision;try{const before=await get('diagnostics/gift-list-20261221/drain-before.json'),current=await get('console-monitor-v1/current.json');decision=abandonedDrainDecision(current,before?JSON.parse(before):null);}finally{s.destroy();}
+if(decision==='resume'){process.env.DRAIN_OPERATION='resume';await import('./gift-list-drain.mjs');}else console.log(JSON.stringify({status:decision,controlWrites:0}));
