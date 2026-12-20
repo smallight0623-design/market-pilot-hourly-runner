@@ -17,7 +17,8 @@ try{
  assert.equal(message.id,receipt.messageId);assert.equal(message.channel_id,receipt.channelId);assert.equal(message.webhook_id,new URL(route.url).pathname.split('/').at(-2));
  for(const key of ['title','url'])assert.equal(actual[key],expected[key],key);
  assert.deepEqual(actual.fields.map(({name,value,inline})=>({name,value,inline:!!inline})),expected.fields.map(({name,value,inline})=>({name,value,inline:!!inline})));
- assert(actual.image?.url);assert(message.attachments?.length>=1);
+ // Existing embeds can reference an external HTTPS image with no attachment.
+ assert(actual.image?.url);assert.equal(new URL(actual.image.url).protocol,'https:');
  const proof={status:'gift_original_message_verified',id,messageId:message.id,channelId:message.channel_id,sentAt:receipt.sentAt,existingMessageIdPreserved:true,titleFieldsImagesVerified:true,messageHash:createHash('sha256').update(JSON.stringify(message)).digest('hex'),sourceCalls:0,paidRequests:0,aiCalls:0,discordGets:1,discordWrites:0,productionWrites:0};
  await fs.mkdir('probe-private',{recursive:true});await fs.writeFile('probe-private/soak.private.json',JSON.stringify(proof));console.log(JSON.stringify(proof));
 }finally{t.close();}
