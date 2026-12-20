@@ -1,0 +1,30 @@
+{
+  "before": "c818b423c347217bd67206149a87bc2a1137a7e4df26ad3e63dd80c606c55587",
+  "after": "b684d7af64d9cff0faf6eb34d8d1eeb7bb2ed77fa5e8763461d293e3d0f33bac",
+  "requireRecognitionBankIdentity": true,
+  "nativeQualification": "50043755977",
+  "nativeBaseline": "e64f8792cb41bd51b1b03fb86006d733323e122a28af84751e5cce6cb8904005",
+  "qualificationWorkflow": ".github/workflows/verify-gift-view.yml",
+  "qualificationDownloader": "download-gift-view-candidate.mjs",
+  "memoryQualification": "50600014315",
+  "memoryReportHash": "d8791a51c33e8fd50d3ba58306f6a8b1d8693cc26fc97f3e99ac392f7b737c89",
+  "allowedChanges": [
+    "cloud-state/canonical-equality.mjs",
+    "cloud-state/canonical-equality.test.mjs",
+    "cloud-state/object-store.mjs",
+    "gifts/cloud.mjs",
+    "gifts/free-reader.mjs",
+    "gifts/free-reader.test.mjs",
+    "gifts/main.mjs",
+    "gifts/state-view.mjs",
+    "gifts/state-view.test.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "memoryQualificationWorkflow": ".github/workflows/verify-gift-view.yml",
+  "memoryQualificationDownloader": "download-gift-view-candidate.mjs",
+  "sourceQualification": "50509514360",
+  "sourceQualificationWorkflow": ".github/workflows/verify-free-gifts-v2-source.yml",
+  "sourceReportHash": "98e8fa6901838a7cd241c3dad4f5118c56de2c64e526d0a0a85c82df1edb6109",
+  "sourceBaseline": "c818b423c347217bd67206149a87bc2a1137a7e4df26ad3e63dd80c606c55587",
+  "viewArchiveHash": "0b6a0dee4997ad57886586a97f8e3ee1e532ee6edce20645bf691e3176c534b7"
+}
