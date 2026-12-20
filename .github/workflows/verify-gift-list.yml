@@ -1,0 +1,59 @@
+name: Verify complete gift categories sorting and pagination
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node materialize-gift-list.mjs && node download-gift-list-candidate.mjs && node download-root-shell-fixture.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify exact gift-only delta and unchanged account recognition pricing alerts and HTTP readers
+        run: |
+          python - <<'PY'
+          import zipfile,json,hashlib,pathlib
+          p=json.load(open('gift-list-delta-plan.json'))
+          assert hashlib.sha256(open('hourly-package.zip','rb').read()).hexdigest()==p['after']
+          with zipfile.ZipFile('baseline.zip')as a,zipfile.ZipFile('hourly-package.zip')as b:
+            allowed={'gifts/live.mjs', 'gifts/listing.mjs', 'gifts/listing.test.mjs', 'gifts/cloud.test.mjs', 'gifts/main.mjs', 'recognition-release-manifest.json', 'gifts/cloud.mjs'}
+            assert {n for n in set(a.namelist())|set(b.namelist()) if (a.read(n)if n in a.namelist()else None)!=(b.read(n)if n in b.namelist()else None)}==allowed
+            for z,dest in [(a,'baseline-app'),(b,'app')]:
+              assert sum(i.file_size for i in z.infolist())<=192*1024*1024
+              for i in z.infolist():
+                n=pathlib.PurePosixPath(i.filename)
+                assert not n.is_absolute() and '..' not in n.parts and ':' not in i.filename and chr(92) not in i.filename
+                assert n.name!='.env' and 'node_modules' not in n.parts and (i.external_attr>>16)&0o170000!=0o120000
+              m=json.loads(z.read('recognition-release-manifest.json'))
+              for n,h in m['files'].items():assert hashlib.sha256(z.read(n)).hexdigest()==h,n
+              z.extractall(dest)
+          print('Gift-only list scope verified; account reader, shared twenty-link probe, recognition, valuation, alerts, queue, detail reader and Facebook bytes unchanged')
+          PY
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund && npm ci --prefix baseline-app/cloud-state --ignore-scripts --no-audit --no-fund
+      - name: Verify account, storage, source and delivery protections
+        working-directory: app
+        run: |
+          node --test --test-concurrency=2 hourly/*.test.mjs cloud-state/*.test.mjs scrapling/*.test.mjs scrappey/*.test.mjs facebook/*.test.mjs gifts/*.test.mjs sale-context.test.mjs source-context.test.mjs > "$RUNNER_TEMP/checkpoint-tests.log" 2>&1 || { tail -80 "$RUNNER_TEMP/checkpoint-tests.log"; exit 1; }
+          tail -8 "$RUNNER_TEMP/checkpoint-tests.log"
+      - run: npm ci --prefix app/cloud-trial --ignore-scripts --no-audit --no-fund
+      - name: Verify all real public gift pages without detail or Discord requests
+        run: node verify-gift-list-pages.mjs
+      - name: Verify unchanged twenty gift budget and continuation guards
+        run: node --max-old-space-size=3072 --expose-gc verify-gift-batch-budget.mjs
+      - name: Seal exact scope, real catalogue and budget evidence
+        run: |
+          node --input-type=module -e "import fs from 'node:fs/promises';import assert from 'node:assert/strict';const p=JSON.parse(await fs.readFile('gift-list-delta-plan.json')),batch=JSON.parse(await fs.readFile('probe-private/soak.private.json')),catalogue=JSON.parse(await fs.readFile('probe-private/list-pages.private.json'));assert(batch.usage.requests+256<4999);assert(batch.maxRssKiB<3*1024*1024);assert(catalogue.coverage.complete);await fs.writeFile('probe-private/batch.private.json',JSON.stringify(batch));await fs.writeFile('probe-private/soak.private.json',JSON.stringify({status:'gift_listing_scope_verified',candidate:p.after,baseline:p.before,catalogue,batch,sourceDetailCalls:0,paidRequests:0,aiCalls:0,discordCalls:0,productionWrites:0}));"
+          node save-scrapling-soak.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
