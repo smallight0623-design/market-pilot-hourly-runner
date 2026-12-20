@@ -1,0 +1,24 @@
+{
+  "before": "b684d7af64d9cff0faf6eb34d8d1eeb7bb2ed77fa5e8763461d293e3d0f33bac",
+  "after": "692228c493a2f168b1a64663875cddd9040ca90b8a6491a83a1938d030be2d5c",
+  "requireRecognitionBankIdentity": true,
+  "nativeQualification": "50043755977",
+  "nativeBaseline": "e64f8792cb41bd51b1b03fb86006d733323e122a28af84751e5cce6cb8904005",
+  "qualificationWorkflow": ".github/workflows/verify-gift-list.yml",
+  "qualificationDownloader": "download-gift-list-candidate.mjs",
+  "allowedChanges": [
+    "gifts/cloud.mjs",
+    "gifts/cloud.test.mjs",
+    "gifts/listing.mjs",
+    "gifts/listing.test.mjs",
+    "gifts/live.mjs",
+    "gifts/main.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "sourceQualification": "50509514360",
+  "sourceQualificationWorkflow": ".github/workflows/verify-free-gifts-v2-source.yml",
+  "sourceReportHash": "98e8fa6901838a7cd241c3dad4f5118c56de2c64e526d0a0a85c82df1edb6109",
+  "sourceBaseline": "c818b423c347217bd67206149a87bc2a1137a7e4df26ad3e63dd80c606c55587",
+  "qualificationRun": "50663804477",
+  "qualificationReportHash": "0000000000000000000000000000000000000000000000000000000000000000"
+}
