@@ -51,3 +51,11 @@ jobs:
         run: |
           node --input-type=module -e "import fs from'node:fs/promises';import assert from'node:assert/strict';const p=JSON.parse(await fs.readFile('gift-scope-delta-plan.json')),b=JSON.parse(await fs.readFile('probe-private/gift-scope-before.private.json')),a=JSON.parse(await fs.readFile('probe-private/gift-scope-after.private.json'));assert.equal(a.finalGiftHash,b.finalGiftHash);assert.equal(a.simulatedDeliveries,20);assert.equal(a.continuationDuplicateDeliveries,0);assert(a.usage.requests<b.usage.requests);assert(a.elapsedSeconds<b.elapsedSeconds);assert(a.maxRssKiB<3*1024*1024);assert(a.usage.requests+256<4999);for(const k of ['sourceCalls','paidRequests','aiCalls','discordCalls','productionWrites'])assert.equal(a[k],0);await fs.writeFile('probe-private/soak.private.json',JSON.stringify({status:'gift_scoped_saving_verified',candidate:p.after,baseline:p.before,changed:p.allowedChanges,before:b,after:a,identicalGiftState:true,sourceCalls:0,paidRequests:0,aiCalls:0,discordCalls:0,productionWrites:0}));"
           node save-scrapling-soak.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gift-saving-benchmark-metrics
+          path: |
+            probe-private/gift-scope-*.private.json
+            stress-fixture/identity.private.json
+          if-no-files-found: ignore

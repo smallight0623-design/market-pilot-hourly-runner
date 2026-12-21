@@ -1,7 +1,7 @@
 {
   "before": "6c4ca85af759f719d498923319f6f3580d27783d911905164b16c381fd0abcf4",
-  "after": "db2c056f3998fda0a408bb946968b846b517b466e09499ff51e40cfe2a0e409b",
-  "delta": "dda279918560d4aca6cf88c5a7eeccba4a02dc6464edba69272cd4f701496a69",
+  "after": "7e36a154d6cda929c42a0b39c6dd8fa3b2a599cd5f22d3868d2d965752871ed4",
+  "delta": "280477cfc6082928a826d9447ee9fae86967a288b29751d1e66e39405b91fe61",
   "allowedChanges": [
     "gifts/main.mjs",
     "gifts/snapshot-store.mjs",
