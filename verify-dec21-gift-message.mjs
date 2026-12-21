@@ -5,6 +5,8 @@ import {R2Transport} from './app/cloud-state/r2-transport.mjs';
 import {createGiftStateView} from './app/gifts/state-view.mjs';
 import {decodeRoutes,routingKey} from './app/gifts/routing.mjs';
 import {giftCard} from './app/gifts/core.mjs';
+import {readbackImageNames} from './app/facebook/discord-transport.mjs';
+import {hasGiftFavoriteButton} from './app/gifts/favorites.mjs';
 const e=process.env;assert.equal(e.PAID_8591_ENABLED,'false');
 const t=new R2Transport({endpoint:e.R2_ENDPOINT,bucket:'market-pilot-state-trial',prefix:'i015-trial/hourly-live-v1',accessKeyId:e.R2_ACCESS_KEY_ID,secretAccessKey:e.R2_SECRET_ACCESS_KEY},{maxRequests:8,maxUploadBytes:1});
 try{
@@ -18,7 +20,10 @@ try{
  for(const key of ['title','url'])assert.equal(actual[key],expected[key],key);
  assert.deepEqual(actual.fields.map(({name,value,inline})=>({name,value,inline:!!inline})),expected.fields.map(({name,value,inline})=>({name,value,inline:!!inline})));
  // Existing embeds can reference an external HTTPS image with no attachment.
- assert(actual.image?.url);assert(row.images.includes(actual.image.url),'gift_image_source_mismatch');assert.equal(new URL(actual.image.url).protocol,'https:');
+ const names=readbackImageNames(message);assert.equal(row.images.length,2);
+ for(let i=0;i<row.images.length;i++)assert([...names].some(n=>new RegExp('^gift-'+i+'\\.(jpg|png|webp)$').test(n)),'gift_uploaded_image_missing');
+ assert.equal(message.embeds.filter(x=>x.image&&x.url===row.sourceUrl).length,2);assert(hasGiftFavoriteButton(message,id));
+ assert(actual.image?.url);assert.equal(new URL(actual.image.url).protocol,'https:');
  const proof={status:'gift_original_message_verified',id,messageId:message.id,channelId:message.channel_id,sentAt:receipt.sentAt,existingMessageIdPreserved:true,titleFieldsImagesVerified:true,messageHash:createHash('sha256').update(JSON.stringify(message)).digest('hex'),sourceCalls:0,paidRequests:0,aiCalls:0,discordGets:1,discordWrites:0,productionWrites:0};
  await fs.mkdir('probe-private',{recursive:true});await fs.writeFile('probe-private/soak.private.json',JSON.stringify(proof));console.log(JSON.stringify(proof));
 }finally{t.close();}
