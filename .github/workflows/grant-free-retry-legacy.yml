@@ -49,8 +49,6 @@ jobs:
           PAID_8591_ENABLED: ${{ vars.PAID_8591_ENABLED }}
           FREE_8591_COLLECTION_ENABLED: ${{ vars.FREE_8591_COLLECTION_ENABLED }}
           FREE_8591_PUBLISH_ENABLED: ${{ vars.FREE_8591_PUBLISH_ENABLED }}
-          QUALIFICATION_RUN_ID: ${{ inputs.qualification_run_id }}
-          PROMOTION_MODE: ${{ inputs.mode }}
           GITHUB_TOKEN: ${{ github.token }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
