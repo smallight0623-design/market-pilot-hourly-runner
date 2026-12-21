@@ -56,10 +56,8 @@ jobs:
           Path('review-requirements.txt').write_text('\n'.join(selected)+'\n')
           PY
           python -m pip install -r review-requirements.txt
-      - name: Read the exact active bank and extract verified existing reference assets
-        run: node download-ocean-review-bank.mjs && node bootstrap-recognition.mjs
-        env:
-          RECOGNITION_ASSETS_REQUIRED: '1'
+      - name: Read the exact active bank and use the packaged checksummed SIFT references
+        run: node download-ocean-review-bank.mjs
       - name: Verify dimensions, startup budget, progress, source binding and no repeated primary work
         working-directory: app/recognition/skin-core
         run: python -m unittest test_fixed_review test_fixed_review_progress test_adopted_review_resume
