@@ -13,5 +13,8 @@
     "metadataHash": "a751255afc927a19a7c1e4532636b7e86ce70be78517678677a0c00aee7b2c12",
     "npzHash": "394ddd9cd59eeeaec4844f195c9a50096d90944b91c3fdf699e50c2176ea9eba",
     "fingerprint": "8e5581fd109f9f25d894c478b4bc48d70cda4a28555092699b4520e293223bca"
-  }
+  },
+  "qualificationRun": "50807863924",
+  "qualificationReportHash": "48202540da2b7b5a3987f70aff9483afd2088c0dd9535a4b5c5932e66ed75b05",
+  "qualificationArchiveHash": "52c9ce4afca963ca1029dc3989f94a2ff45d4aca980b5a8547f702d95c6c3f77"
 }
