@@ -1,0 +1,73 @@
+name: Verify wider supplemental recognition and durable continuation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node materialize-ocean-review.mjs && node download-ocean-review-candidate.mjs
+      - name: Verify exact separate recognition delta and immutable package contents
+        run: |
+          python - <<'PY'
+          import zipfile,json,hashlib,pathlib
+          p=json.load(open('ocean-review-delta-plan.json'))
+          with zipfile.ZipFile('baseline.zip')as a,zipfile.ZipFile('hourly-package.zip')as b:
+            changed=sorted(n for n in set(a.namelist())|set(b.namelist())if (a.read(n)if n in a.namelist()else None)!=(b.read(n)if n in b.namelist()else None))
+            assert changed==sorted(p['allowedChanges']),changed
+            assert not any(n.startswith(('gifts/','facebook/','scrapling/','pricing/','alerts/'))for n in changed)
+            assert sum(i.file_size for i in b.infolist())<=192*1024*1024
+            for i in b.infolist():
+              n=pathlib.PurePosixPath(i.filename)
+              assert not n.is_absolute() and '..' not in n.parts and ':' not in i.filename and chr(92) not in i.filename
+              assert n.name!='.env' and 'node_modules' not in n.parts and (i.external_attr>>16)&0o170000!=0o120000
+            m=json.loads(b.read('recognition-release-manifest.json'))
+            for n,h in m['files'].items():assert hashlib.sha256(b.read(n)).hexdigest()==h,n
+            b.extractall('app')
+          print(json.dumps(dict(status='recognition_only_delta_verified',changed=changed)))
+          PY
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - name: Verify existing delivery, authority and continuation protections
+        working-directory: app
+        run: |
+          node --test --test-concurrency=2 hourly/recognition-checkpoint.test.mjs hourly/local-analysis.test.mjs hourly/analysis-preparation.test.mjs recognition/*.test.mjs selective-analysis/*.test.mjs > "$RUNNER_TEMP/review-tests.log" 2>&1 || { tail -80 "$RUNNER_TEMP/review-tests.log"; exit 1; }
+          tail -8 "$RUNNER_TEMP/review-tests.log"
+      - name: Install only the locked image-matching dependencies
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('app/recognition/requirements-linux.txt').read_text().splitlines()
+          selected=[n for n in p if n.startswith(('numpy==','Pillow==','opencv-python=='))]
+          assert len(selected)==3
+          Path('review-requirements.txt').write_text('\n'.join(selected)+'\n')
+          PY
+          python -m pip install -r review-requirements.txt
+      - name: Read the exact active bank and extract verified existing reference assets
+        run: node download-ocean-review-bank.mjs && node bootstrap-recognition.mjs
+        env:
+          RECOGNITION_ASSETS_REQUIRED: '1'
+      - name: Verify dimensions, startup budget, progress, source binding and no repeated primary work
+        working-directory: app/recognition/skin-core
+        run: python -m unittest test_fixed_review test_fixed_review_progress test_adopted_review_resume
+      - name: Verify the original ocean source against every cell and the actual bounded child chain
+        run: |
+          mkdir -p probe-private
+          python app/recognition/skin-core/verify_ocean_regression.py app/visual-pattern/engine app/recognition probe-private/ocean.private.json
+      - name: Seal independent verification evidence
+        run: |
+          node --input-type=module -e "import fs from'node:fs/promises';import assert from'node:assert/strict';const p=JSON.parse(await fs.readFile('ocean-review-delta-plan.json')),r=JSON.parse(await fs.readFile('probe-private/ocean.private.json'));assert.equal(r.status,'ocean_review_regression_verified');assert.equal(r.negativeCells,51);assert.equal(r.falsePositives,0);await fs.writeFile('probe-private/soak.private.json',JSON.stringify({...r,candidate:p.after,baseline:p.before,changed:p.allowedChanges}));"
+          node save-scrapling-soak.mjs

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "before": "692228c493a2f168b1a64663875cddd9040ca90b8a6491a83a1938d030be2d5c",
+  "after": "b59661dd684eeaa64458a7c06e4a4f8ebd5cd51f24598a1fecc66a6c229665d6",
+  "delta": "17dfce84839a32aa6efc4919fa38ae02097dec4d9fa5e51bf8d50d7088827c45",
+  "allowedChanges": [
+    "hourly/diagnostics.mjs",
+    "hourly/live.mjs",
+    "hourly/local-analysis.test.mjs",
+    "hourly/recognition-checkpoint.mjs",
+    "hourly/recognition-checkpoint.test.mjs",
+    "recognition-release-manifest.json",
+    "recognition/adopted.py",
+    "recognition/fixtures/ocean-heart-20261221.json",
+    "recognition/fixtures/ocean-heart-20261221.webp",
+    "recognition/runtime.mjs",
+    "recognition/skin-core/fixed_review.py",
+    "recognition/skin-core/fixed_review_contract.py",
+    "recognition/skin-core/fixed_review_integration.py",
+    "recognition/skin-core/test_adopted_review_resume.py",
+    "recognition/skin-core/test_fixed_review_progress.py",
+    "recognition/skin-core/verify_ocean_regression.py"
+  ],
+  "activeBank": {
+    "version": 1,
+    "metadataHash": "a751255afc927a19a7c1e4532636b7e86ce70be78517678677a0c00aee7b2c12",
+    "npzHash": "394ddd9cd59eeeaec4844f195c9a50096d90944b91c3fdf699e50c2176ea9eba",
+    "fingerprint": "8e5581fd109f9f25d894c478b4bc48d70cda4a28555092699b4520e293223bca"
+  }
+}
