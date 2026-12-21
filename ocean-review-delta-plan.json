@@ -29,6 +29,7 @@
     "npzHash": "394ddd9cd59eeeaec4844f195c9a50096d90944b91c3fdf699e50c2176ea9eba",
     "fingerprint": "8e5581fd109f9f25d894c478b4bc48d70cda4a28555092699b4520e293223bca"
   },
-  "qualificationRun": "",
-  "qualificationReportHash": "0000000000000000000000000000000000000000000000000000000000000000"
+  "qualificationRun": "50766828246",
+  "qualificationReportHash": "99eeafe0ead606eac4959c94743e39fcf57bed7abc0c4498145fb3e10f788efc",
+  "qualificationArchiveHash": "9a67ad08fbf7855726d887a4d5c55f9d5140c8bf04155985c680484b71bb9d07"
 }
