@@ -1,0 +1,17 @@
+{
+  "before": "6c4ca85af759f719d498923319f6f3580d27783d911905164b16c381fd0abcf4",
+  "after": "db2c056f3998fda0a408bb946968b846b517b466e09499ff51e40cfe2a0e409b",
+  "delta": "dda279918560d4aca6cf88c5a7eeccba4a02dc6464edba69272cd4f701496a69",
+  "allowedChanges": [
+    "gifts/main.mjs",
+    "gifts/snapshot-store.mjs",
+    "gifts/snapshot-store.test.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "activeBank": {
+    "version": 1,
+    "metadataHash": "a751255afc927a19a7c1e4532636b7e86ce70be78517678677a0c00aee7b2c12",
+    "npzHash": "394ddd9cd59eeeaec4844f195c9a50096d90944b91c3fdf699e50c2176ea9eba",
+    "fingerprint": "8e5581fd109f9f25d894c478b4bc48d70cda4a28555092699b4520e293223bca"
+  }
+}

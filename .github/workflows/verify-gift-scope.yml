@@ -1,0 +1,53 @@
+name: Verify gift saving without unrelated account history
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node materialize-gift-scope.mjs && node download-gift-scope-candidate.mjs && node download-root-shell-fixture.mjs
+      - name: Verify only the independent gift saving path changed
+        run: |
+          python - <<'PY'
+          import zipfile,json,hashlib,pathlib
+          p=json.load(open('gift-scope-delta-plan.json'))
+          with zipfile.ZipFile('baseline.zip')as a,zipfile.ZipFile('hourly-package.zip')as b:
+            changes=sorted(n for n in set(a.namelist())|set(b.namelist())if (a.read(n)if n in a.namelist()else None)!=(b.read(n)if n in b.namelist()else None))
+            assert changes==sorted(p['allowedChanges'])
+            assert changes==['gifts/main.mjs','gifts/snapshot-store.mjs','gifts/snapshot-store.test.mjs','recognition-release-manifest.json']
+            assert sum(i.file_size for i in b.infolist())<=192*1024*1024
+            for i in b.infolist():
+              n=pathlib.PurePosixPath(i.filename)
+              assert not n.is_absolute() and '..' not in n.parts and ':' not in i.filename and chr(92) not in i.filename
+              assert n.name!='.env' and 'node_modules' not in n.parts and (i.external_attr>>16)&0o170000!=0o120000
+            m=json.loads(b.read('recognition-release-manifest.json'))
+            for n,h in m['files'].items():assert hashlib.sha256(b.read(n)).hexdigest()==h,n
+            b.extractall('app')
+          print(json.dumps(dict(status='gift_saving_only_delta_verified',changes=changes)))
+          PY
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - name: Verify concurrency, exact history preservation, uncertainty and delivery guards
+        working-directory: app
+        run: |
+          node --test --test-concurrency=2 gifts/*.test.mjs cloud-state/commit-gate.test.mjs cloud-state/object-store.test.mjs > "$RUNNER_TEMP/gift-scope-tests.log" 2>&1 || { tail -80 "$RUNNER_TEMP/gift-scope-tests.log"; exit 1; }
+          tail -8 "$RUNNER_TEMP/gift-scope-tests.log"
+      - name: Measure original twenty-item saving with a full isolated production copy
+        run: node --max-old-space-size=3072 --expose-gc verify-gift-scope-batch.mjs before
+      - name: Measure scoped twenty-item saving with the identical isolated production copy
+        run: node --max-old-space-size=3072 --expose-gc verify-gift-scope-batch.mjs after
+      - name: Seal measured improvement and identical delivery outcomes
+        run: |
+          node --input-type=module -e "import fs from'node:fs/promises';import assert from'node:assert/strict';const p=JSON.parse(await fs.readFile('gift-scope-delta-plan.json')),b=JSON.parse(await fs.readFile('probe-private/gift-scope-before.private.json')),a=JSON.parse(await fs.readFile('probe-private/gift-scope-after.private.json'));assert.equal(a.finalGiftHash,b.finalGiftHash);assert.equal(a.simulatedDeliveries,20);assert.equal(a.continuationDuplicateDeliveries,0);assert(a.usage.requests<b.usage.requests);assert(a.elapsedSeconds<b.elapsedSeconds);assert(a.maxRssKiB<3*1024*1024);assert(a.usage.requests+256<4999);for(const k of ['sourceCalls','paidRequests','aiCalls','discordCalls','productionWrites'])assert.equal(a[k],0);await fs.writeFile('probe-private/soak.private.json',JSON.stringify({status:'gift_scoped_saving_verified',candidate:p.after,baseline:p.before,changed:p.allowedChanges,before:b,after:a,identicalGiftState:true,sourceCalls:0,paidRequests:0,aiCalls:0,discordCalls:0,productionWrites:0}));"
+          node save-scrapling-soak.mjs
