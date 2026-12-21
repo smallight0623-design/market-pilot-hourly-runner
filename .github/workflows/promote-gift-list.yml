@@ -52,7 +52,7 @@ jobs:
               z.extractall('app')
           PY
       - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
-      - run: node --test promotion-policy.test.mjs
+      - run: node --test promotion-policy.test.mjs recognition-bank-policy.test.mjs gift-list-bank-policy.test.mjs
       - name: Rebind release preserving every business record and current pricing
         run: |
           node promote-gift-list.mjs

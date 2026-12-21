@@ -5,5 +5,7 @@ with zipfile.ZipFile('baseline-free-source.zip')as a,zipfile.ZipFile('hourly-pac
  assert changed==sorted(p['allowedChanges']),changed
  assert all(n.startswith(('gifts/','cloud-state/'))or n=='recognition-release-manifest.json'for n in changed)
  for n in ['scrapling/provider.mjs','scrapling/fetch.py','scrapling/evidence.mjs','scrapling/evidence.py','gifts/core.mjs','gifts/hourly.mjs','gifts/free-reader.mjs']:assert a.read(n)==b.read(n),n
- print(json.dumps(dict(onlyPermittedGiftSourceChanges=True,unchangedRecognition=True,unchangedFacebook=True,unchangedAccounts=True,unchangedNativeHttpParser=True,changedFiles=len(changed))))
+ proof=dict(baseline=p['before'],candidate=p['after'],onlyPermittedGiftSourceChanges=True,unchangedRecognition=True,unchangedFacebook=True,unchangedAccounts=True,unchangedNativeHttpParser=True,changedFiles=changed)
+ with open('gift-list-delta-proof.json','w')as out:json.dump(proof,out)
+ print(json.dumps(proof))
 `;const env=Object.fromEntries(['PATH','HOME','LANG','SystemRoot'].filter(k=>process.env[k]).map(k=>[k,process.env[k]]));const r=spawnSync('python',['-c',code],{encoding:'utf8',env,maxBuffer:1024*1024});assert.equal(r.status,0,'source_delta_verification_failed');process.stdout.write(r.stdout);

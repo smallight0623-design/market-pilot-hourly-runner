@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {assertGiftListRecognitionPreserved as check} from './gift-list-bank-policy.mjs';
+const paths=['gifts/cloud.mjs','gifts/cloud.test.mjs','gifts/listing.mjs','gifts/listing.test.mjs','gifts/live.mjs','gifts/main.mjs','recognition-release-manifest.json'];
+const active={version:1,metadataHash:'active-meta',npzHash:'active-array',fingerprint:'logical'};
+const original={...active,metadataHash:'manifest-meta',npzHash:'manifest-array',referenceCount:1140};
+function fixture(){return {config:{version:{releaseHash:'before',documents:{library:{catalog:{featureBank:{...active}}}}}},manifest:{baseBankIdentity:{...original}},plan:{before:'before',after:'after',allowedChanges:[...paths],preserveActiveRecognitionBank:{...active},candidateManifestBank:{...original}},delta:{baseline:'before',candidate:'after',changedFiles:[...paths].sort(),unchangedRecognition:true,unchangedAccounts:true}};}
+function run(f){check(f.config,f.manifest,f.plan,f.delta);}
+test('gift-only release preserves the exact active bank and does not restore manifest bank',()=>{const f=fixture(),saved=structuredClone(f.config);run(f);assert.deepEqual(f.config,saved);});
+test('all active-bank identity changes and missing identities are rejected',()=>{for(const k of Object.keys(active)){const f=fixture();f.config.version.documents.library.catalog.featureBank[k]='changed';assert.throws(()=>run(f));}const f=fixture();delete f.config.version.documents.library.catalog.featureBank;assert.throws(()=>run(f));});
+test('changed recognition files, missing proof and wrong package identities are rejected',()=>{for(const change of [f=>f.delta.changedFiles.push('recognition/adopted.py'),f=>f.delta.changedFiles.pop(),f=>f.delta.unchangedRecognition=false,f=>f.delta.unchangedAccounts=false,f=>f.delta.baseline='other',f=>f.delta.candidate='other',f=>f.delta=null,f=>f.plan.allowedChanges.push('hourly/live.mjs')]){const f=fixture();change(f);assert.throws(()=>run(f));}});
+test('manifest identity and active baseline remain pinned',()=>{for(const change of [f=>f.manifest.baseBankIdentity.metadataHash='changed',f=>f.config.version.releaseHash='other']){const f=fixture();change(f);assert.throws(()=>run(f));}});
+test('other promotions keep the strict original bank policy',()=>{const f=fixture();delete f.plan.preserveActiveRecognitionBank;f.plan.requireRecognitionBankIdentity=true;assert.throws(()=>run(f));});
+test('a partial release rebind can resume while the exact active bank stays pinned',()=>{const f=fixture();f.config.version.releaseHash=f.plan.after;assert.doesNotThrow(()=>run(f));});

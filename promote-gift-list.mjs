@@ -1,4 +1,4 @@
-import {assertQualifiedRecognitionBank} from './recognition-bank-policy.mjs';
+import {assertGiftListRecognitionPreserved} from './gift-list-bank-policy.mjs';
 import fs from 'node:fs/promises';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {promotionSteps} from './promotion-policy.mjs';
 const plan=JSON.parse(await fs.readFile('gift-list-release-plan.json','utf8')),env=process.env,rollback=env.PROMOTION_MODE==='rollback';
 const before=rollback?plan.after:plan.before,after=rollback?plan.before:plan.after;
@@ -7,6 +7,12 @@ const github=async path=>{const r=await fetch('https://api.github.com/repos/'+en
 assert(/^\d+$/.test(env.QUALIFICATION_RUN_ID??''),'qualification_required');
 const qualification=await github('/actions/runs/'+env.QUALIFICATION_RUN_ID);assert.equal(qualification.status,'completed');assert.equal(qualification.conclusion,'success');assert.equal(qualification.path,plan.qualificationWorkflow??'.github/workflows/scrapling-hybrid-verify.yml');assert.equal(qualification.event,'workflow_dispatch');assert.equal(qualification.run_attempt,1);
 const source=await github('/contents/'+(plan.qualificationDownloader??'download-native-candidate.mjs')+'?ref='+qualification.head_sha);assert(Buffer.from(source.content,'base64').toString().includes("writeFile('hourly-package.zip',await get('"+plan.after+"'))"),'qualification_candidate_mismatch');
+if(plan.preserveActiveRecognitionBank&&!rollback){
+ assert(/^\d+$/.test(plan.bankPreservationQualification??''),'bank_preservation_qualification_required');
+ const bankCheck=await github('/actions/runs/'+plan.bankPreservationQualification);assert.equal(bankCheck.status,'completed');assert.equal(bankCheck.conclusion,'success');assert.equal(bankCheck.event,'workflow_dispatch');assert.equal(bankCheck.run_attempt,1);assert.equal(bankCheck.path,'.github/workflows/verify-gift-list-bank-preservation.yml');
+ for(const name of ['gift-list-bank-policy.mjs','verify-gift-list-delta.mjs','verify-gift-list-bank-preservation.mjs']){const checked=await github('/contents/'+name+'?ref='+bankCheck.head_sha);assert.equal(Buffer.from(checked.content,'base64').toString(),await fs.readFile(name,'utf8'),'bank_preservation_policy_changed');}
+ const checkedPlan=JSON.parse(Buffer.from((await github('/contents/gift-list-release-plan.json?ref='+bankCheck.head_sha)).content,'base64').toString());for(const key of ['before','after','preserveActiveRecognitionBank','candidateManifestBank','allowedChanges'])assert.deepEqual(plan[key],checkedPlan[key],'bank_preservation_plan_changed');
+}
 const native=await github('/actions/runs/'+plan.nativeQualification);assert.equal(native.status,'completed');assert.equal(native.conclusion,'success');assert.equal(native.path,'.github/workflows/scrapling-native-verify.yml');assert.equal(native.run_attempt,1);
 const nativeSource=await github('/contents/download-native-candidate.mjs?ref='+native.head_sha);assert(Buffer.from(nativeSource.content,'base64').toString().includes("writeFile('hourly-package.zip',await get('"+(plan.nativeBaseline??plan.after)+"'))"),'native_candidate_mismatch');
 assert.equal(env.QUALIFICATION_RUN_ID,plan.qualificationRun,'qualification_run_mismatch');
@@ -30,7 +36,7 @@ const t=new R2Transport({endpoint:env.R2_ENDPOINT,bucket:'market-pilot-state-tri
 try{
  const store=new ObjectSnapshotStore(t,{compressSnapshots:true,cacheSnapshots:true,maxBlobCacheBytes:16*1024*1024}),state=await store.read(),op=state.data.metadata.hourly,configStore={get:(k,m)=>t.getConfig(k,m),putIf:(k,b,c)=>t.putConfig(k,b,c)},config=await readVersion(configStore);
  assert(!state.data.metadata.gifts?.lease,'gift_lease_active');assert(!op.collectionLease,'collector_lease_active');
- let recognitionManifest=null;if(plan.requireRecognitionBankIdentity&&!rollback)recognitionManifest=JSON.parse(await fs.readFile('app/recognition/learned-assets.json'));assertQualifiedRecognitionBank(config,recognitionManifest,{required:plan.requireRecognitionBankIdentity===true,rollback});
+ let recognitionManifest=null;if(plan.requireRecognitionBankIdentity&&!rollback)recognitionManifest=JSON.parse(await fs.readFile('app/recognition/learned-assets.json'));const delta=JSON.parse(await fs.readFile('gift-list-delta-proof.json'));assertGiftListRecognitionPreserved(config,recognitionManifest,plan,delta,{rollback});
  const steps=promotionSteps({before,after,publisher:op.publisherReleaseHash,configuration:config.version.releaseHash,lease:op.lease,collectionLease:op.collectionLease,enabled:op.enabled}),documents=config.version.documentHash;
  // Both existing immutable snapshots/config revisions and approved packages remain
  // available. No business object, provider intent or delivery receipt is reset.

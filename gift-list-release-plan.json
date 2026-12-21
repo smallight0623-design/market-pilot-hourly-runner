@@ -20,5 +20,18 @@
   "sourceReportHash": "98e8fa6901838a7cd241c3dad4f5118c56de2c64e526d0a0a85c82df1edb6109",
   "sourceBaseline": "c818b423c347217bd67206149a87bc2a1137a7e4df26ad3e63dd80c606c55587",
   "qualificationRun": "50663804477",
-  "qualificationReportHash": "d0545bc840bfede709f1a8b51cee3e6dcc3c932bf3b2efed5500dfadfaa58f6e"
+  "qualificationReportHash": "d0545bc840bfede709f1a8b51cee3e6dcc3c932bf3b2efed5500dfadfaa58f6e",
+  "preserveActiveRecognitionBank": {
+    "version": 1,
+    "metadataHash": "a751255afc927a19a7c1e4532636b7e86ce70be78517678677a0c00aee7b2c12",
+    "npzHash": "394ddd9cd59eeeaec4844f195c9a50096d90944b91c3fdf699e50c2176ea9eba",
+    "fingerprint": "8e5581fd109f9f25d894c478b4bc48d70cda4a28555092699b4520e293223bca"
+  },
+  "candidateManifestBank": {
+    "version": 1,
+    "metadataHash": "55e725912138bd7f9fcf1ea7818dcf9028f2a733ca93b16331d769ed75fad49b",
+    "npzHash": "d46f8900e28b4817e17035f6a942341a8a0a5ad41eea519048a592177e3e8e5f",
+    "fingerprint": "8e5581fd109f9f25d894c478b4bc48d70cda4a28555092699b4520e293223bca",
+    "referenceCount": 1140
+  }
 }
