@@ -60,7 +60,7 @@ jobs:
         run: node download-ocean-review-bank.mjs
       - name: Verify dimensions, startup budget, progress, source binding and no repeated primary work
         working-directory: app/recognition/skin-core
-        run: python -m unittest test_fixed_review test_fixed_review_progress test_adopted_review_resume
+        run: python -m unittest test_fixed_review test_fixed_review_progress test_adopted_review_resume test_asset_scope_compatibility
       - name: Verify the original ocean source against every cell and the actual bounded child chain
         run: |
           mkdir -p probe-private
