@@ -1,0 +1,25 @@
+{
+  "before": "4830bbbfbf88247be23c9e1a9cf2b0de724ffb3552727f8a67e366df7fb6c2c8",
+  "after": "e57b3f8f89f3074df98d529a95e9a096f619a936bbcd9f82258dd5547d867e37",
+  "delta": "114b1c038e4f8d17162438483e04c7af0718ead181aa0ebfacd528977748a8e7",
+  "allowedChanges": [
+    "recognition-release-manifest.json",
+    "scrapling/fetch.py",
+    "scrapling/live-reader.mjs",
+    "scrapling/live-reader.test.mjs",
+    "scrapling/provider.mjs",
+    "scrapling/provider.test.mjs",
+    "scrapling/retry-policy.mjs",
+    "scrapling/retry-policy.test.mjs",
+    "scrapling/test_fetch.py"
+  ],
+  "activeBank": {
+    "version": 1,
+    "metadataHash": "a751255afc927a19a7c1e4532636b7e86ce70be78517678677a0c00aee7b2c12",
+    "npzHash": "394ddd9cd59eeeaec4844f195c9a50096d90944b91c3fdf699e50c2176ea9eba",
+    "fingerprint": "8e5581fd109f9f25d894c478b4bc48d70cda4a28555092699b4520e293223bca"
+  },
+  "qualificationRun": "0",
+  "qualificationReportHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "qualificationArchiveHash": "0000000000000000000000000000000000000000000000000000000000000000"
+}

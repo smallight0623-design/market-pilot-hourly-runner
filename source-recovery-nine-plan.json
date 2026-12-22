@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "2421226653",
+      "requestKeys": [
+        "collect-50846695152:2421226653:0",
+        "collect-50852614256:2421226653:0"
+      ],
+      "requestHash": "7e4adfc5a4ea6073d757dbe4615054f51ff66b6cafd99664baa332a6b164ed1f",
+      "expiresAt": "2026-12-22T16:35:29.455Z"
+    },
+    {
+      "id": "2421226741",
+      "requestKeys": [
+        "collect-50846695152:2421226741:0",
+        "collect-50852614256:2421226741:0"
+      ],
+      "requestHash": "6e7db9518e30b8798d4b7eb999ff40a433e8031ca9329298fa0e86fdaf76de97",
+      "expiresAt": "2026-12-22T16:35:29.456Z"
+    },
+    {
+      "id": "2421226755",
+      "requestKeys": [
+        "collect-50846695152:2421226755:0",
+        "collect-50852614256:2421226755:0"
+      ],
+      "requestHash": "ed0980278177ac4ec071c1c2d128edb27bedf9aa2c469fa66f35a18e3947abda",
+      "expiresAt": "2026-12-22T16:35:29.447Z"
+    },
+    {
+      "id": "2421226777",
+      "requestKeys": [
+        "collect-50846695152:2421226777:0",
+        "collect-50852614256:2421226777:0"
+      ],
+      "requestHash": "21c022a874f3377e0d3f1d4e778e40e328fbb43a4adb462cf0b17f1e3f12c42f",
+      "expiresAt": "2026-12-22T16:38:27.845Z"
+    },
+    {
+      "id": "2421226797",
+      "requestKeys": [
+        "collect-50846695152:2421226797:0",
+        "collect-50852614256:2421226797:0"
+      ],
+      "requestHash": "490aab9c135bfe58cdb404bc18c5d545d2842cdb3876fe77d5702fb7b235856c",
+      "expiresAt": "2026-12-22T16:38:27.849Z"
+    },
+    {
+      "id": "2421226807",
+      "requestKeys": [
+        "collect-50846695152:2421226807:0",
+        "collect-50852614256:2421226807:0"
+      ],
+      "requestHash": "a3ee7f6f55dd688d6bdae804d79f14f7877de4da8c561d1b442549b9d82b5312",
+      "expiresAt": "2026-12-22T16:38:27.848Z"
+    },
+    {
+      "id": "2421226820",
+      "requestKeys": [
+        "collect-50846695152:2421226820:0",
+        "collect-50852614256:2421226820:0"
+      ],
+      "requestHash": "ac3d9c0d82ed380bb9359a9833f72e15f6627c8e281d5a8b80401b4ffd84d2eb",
+      "expiresAt": "2026-12-22T16:38:27.849Z"
+    },
+    {
+      "id": "2421227278",
+      "requestKeys": [
+        "collect-50875463963:2421227278:0",
+        "collect-50881100479:2421227278:0"
+      ],
+      "requestHash": "73a0896c03b809c091a9098c0b7647b70450d6452f9a48cf4033060891829cb8",
+      "expiresAt": "2026-12-22T19:06:43.048Z"
+    },
+    {
+      "id": "2421227287",
+      "requestKeys": [
+        "collect-50875463963:2421227287:0",
+        "collect-50881100479:2421227287:0"
+      ],
+      "requestHash": "1a0f1dd0cb42e23efe6b22d910ea26944d97eea838b4d90608da4b4ef14ce7e8",
+      "expiresAt": "2026-12-22T19:06:43.049Z"
+    }
+  ]
+}
