@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import{createHash}from'node:crypto';
+export const workflowTextHash=bytes=>createHash('sha256').update(Buffer.from(bytes).toString('utf8').replaceAll('\r\n','\n')).digest('hex');
 export const segmentReuseChanges=['cloud-state/object-store.mjs','cloud-state/snapshot-segments.mjs','cloud-state/verified-segment-reuse.mjs','cloud-state/verified-segment-reuse.test.mjs','hourly/interleaved.test.mjs','hourly/main.mjs','recognition-release-manifest.json'];
 export function assertSegmentReuseQualification(p,r){
  assert.equal(r.version,1);assert(['segment_reuse_and_parallel_recognition_qualified','segment_reuse_storage_only_qualified'].includes(r.status));assert.equal(r.candidate,p.after);assert.equal(r.baseline,p.before);assert.equal(r.delta,p.delta);assert.equal(r.qualificationRun,p.qualificationRun);assert.equal(r.qualificationHead,p.qualificationHead);
