@@ -2,7 +2,7 @@ import hashlib,json,pathlib,zipfile
 plan=json.load(open('segment-reuse-plan.json'))
 with zipfile.ZipFile('baseline.zip') as a,zipfile.ZipFile('hourly-package.zip') as b:
  changes=sorted(n for n in set(a.namelist())|set(b.namelist()) if (a.read(n) if n in a.namelist() else None)!=(b.read(n) if n in b.namelist() else None))
- assert changes==sorted(plan['allowedChanges'])==['cloud-state/object-store.mjs', 'cloud-state/snapshot-segments.mjs', 'cloud-state/verified-segment-reuse.mjs', 'cloud-state/verified-segment-reuse.test.mjs', 'hourly/main.mjs', 'recognition-release-manifest.json']
+ assert changes==sorted(plan['allowedChanges'])==['cloud-state/object-store.mjs', 'cloud-state/snapshot-segments.mjs', 'cloud-state/verified-segment-reuse.mjs', 'cloud-state/verified-segment-reuse.test.mjs', 'hourly/interleaved.test.mjs', 'hourly/main.mjs', 'recognition-release-manifest.json']
  for z,out in [(a,'baseline'),(b,'app')]:
   assert len(z.namelist())==len(set(z.namelist()))
   assert sum(i.file_size for i in z.infolist())<=192*1024*1024

@@ -129,6 +129,23 @@ jobs:
           merge-multiple: true
           path: results
       - run: node compare-parallel-recognition.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: segment-reuse-proof
+          path: results
+      - uses: actions/download-artifact@v4
+        with:
+          name: segment-reuse-regression
+          path: results
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Seal exact regression, total speed and unchanged recognition evidence
+        run: |
+          node seal-segment-reuse-qualification.mjs
+          node save-scrapling-soak.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
       - uses: actions/upload-artifact@v4
         with:
           name: recognition-comparison
