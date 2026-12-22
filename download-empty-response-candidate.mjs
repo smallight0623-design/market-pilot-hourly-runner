@@ -1,0 +1,4 @@
+import fs from'node:fs/promises';import assert from'node:assert/strict';import{createHash}from'node:crypto';import{S3Client,GetObjectCommand}from'@aws-sdk/client-s3';
+const e=process.env,s=new S3Client({endpoint:e.R2_ENDPOINT,region:'auto',forcePathStyle:true,maxAttempts:1,credentials:{accessKeyId:e.R2_ACCESS_KEY_ID,secretAccessKey:e.R2_SECRET_ACCESS_KEY}});
+async function get(h){const r=await s.send(new GetObjectCommand({Bucket:'market-pilot-state-trial',Key:'i015-trial/hourly-live-v1/blobs/'+h+'.blob'}));const b=Buffer.from(await r.Body.transformToByteArray());assert.equal(createHash('sha256').update(b).digest('hex'),h);return b;}
+try{await fs.writeFile('hourly-package.zip',await get('7259157457d3a0fb093ea059d90611864dc059ae797f297fca7fd41509a0d698'));await fs.writeFile('baseline.zip',await get('e57b3f8f89f3074df98d529a95e9a096f619a936bbcd9f82258dd5547d867e37'));}finally{s.destroy();}
