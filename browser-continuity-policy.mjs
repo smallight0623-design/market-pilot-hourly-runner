@@ -1,4 +1,5 @@
 export const listUrl='https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=1000&price_end=3000&time_sort=1';
+export function createTrafficBudget(){let active=false,pageData=0,total=0;return{begin(){active=true;pageData=0;},end(){active=false;},take(type){if(!active)return 'idle';if(total>=768)return 'browser_request_limit';if(['document','xhr','fetch'].includes(type)&&pageData>=32)return 'browser_data_request_limit';total++;if(['document','xhr','fetch'].includes(type))pageData++;return 'allow';}};}
 export function accessStop(status,text=''){
  if([401,403,429].includes(status))return 'origin_'+status;
  if(/Request failed with status code 429|訪問過於頻繁|請求過於頻繁/.test(text))return 'origin_429_notice';
