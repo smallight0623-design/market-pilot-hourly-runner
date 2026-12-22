@@ -168,10 +168,33 @@ jobs:
           cache: pip
           cache-dependency-path: |
             app/recognition/requirements-linux.txt
+      - name: Identify exact CPU runtime cache
+        id: cpu_runtime
+        run: echo "python=$(python -c 'import sys; print(sys.version.split()[0])')" >> "$GITHUB_OUTPUT"
+      - name: Restore exact pinned CPU runtime
+        id: cpu_runtime_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .recognition-venv
+          key: cpu-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.cpu_runtime.outputs.python }}-${{ hashFiles('app/recognition/requirements-linux.txt', 'recognition-runtime-verify.py') }}-torch215cpu-tv0292cpu
       - name: Install accepted CPU recognition runtime
+        if: steps.cpu_runtime_cache.outputs.cache-hit != 'true'
         run: |
-          python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu > "$RUNNER_TEMP/torch-install.log" 2>&1
-          python -m pip install -r app/recognition/requirements-linux.txt > "$RUNNER_TEMP/pattern-install.log" 2>&1
+          python -m venv .recognition-venv
+          .recognition-venv/bin/python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu > "$RUNNER_TEMP/torch-install.log" 2>&1
+          .recognition-venv/bin/python -m pip install -r app/recognition/requirements-linux.txt > "$RUNNER_TEMP/pattern-install.log" 2>&1
+      - name: Verify cached runtime and activate original pinned interpreter
+        run: |
+          .recognition-venv/bin/python recognition-runtime-verify.py
+          echo "$GITHUB_WORKSPACE/.recognition-venv/bin" >> "$GITHUB_PATH"
+        env:
+          EXPECTED_PYTHON_VERSION: ${{ steps.cpu_runtime.outputs.python }}
+      - name: Save verified exact CPU runtime
+        if: steps.cpu_runtime_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .recognition-venv
+          key: cpu-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.cpu_runtime.outputs.python }}-${{ hashFiles('app/recognition/requirements-linux.txt', 'recognition-runtime-verify.py') }}-torch215cpu-tv0292cpu
       - name: Prepare verified optional local recognition assets
         run: node bootstrap-recognition.mjs
         env:
@@ -474,3 +497,4 @@ jobs:
     with:
       mode: publish
     secrets: inherit
+
