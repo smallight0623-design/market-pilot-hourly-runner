@@ -1,0 +1,539 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "2421226741",
+      "entries": [
+        [
+          "collect-50846695152:2421226741:0",
+          {
+            "at": "2026-12-21T16:35:29.456Z",
+            "code": "scrapling_http_201",
+            "id": "2421226741",
+            "owner": "50846695152",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226741",
+              "raw": "18分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "runId": "collect-50846695152",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ],
+        [
+          "collect-50852614256:2421226741:0",
+          {
+            "at": "2026-12-21T17:05:41.253Z",
+            "code": "scrapling_http_201",
+            "id": "2421226741",
+            "owner": "50852614256",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226741",
+              "raw": "18分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "runId": "collect-50852614256",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ],
+        [
+          "collect-50990888601:2421226741:0",
+          {
+            "at": "2026-12-22T06:39:54.107Z",
+            "code": "scrapling_http_201",
+            "id": "2421226741",
+            "owner": "50990888601",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226741",
+              "raw": "18分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "rejectedResponse": {
+              "bodyHash": "13cae18bff03a6e4825fb53c20d1d437d9ce13e147aecf0a2b4ad22b7cb062f7",
+              "diagnosticHash": "dade9ee5beaed5dfc4cc907fc2ddab25bb07e9a7114b97dc1f460b35493cd903",
+              "httpStatus": 201
+            },
+            "runId": "collect-50990888601",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ]
+      ],
+      "prior": {
+        "expiresAt": "2026-12-22T16:35:29.456Z",
+        "id": "2421226741",
+        "issuedAt": "2026-12-22T06:12:14.870Z",
+        "maxAdditionalRequests": 1,
+        "reason": "user_authorized_exact_nine_failed_free_sources",
+        "requestHash": "6e7db9518e30b8798d4b7eb999ff40a433e8031ca9329298fa0e86fdaf76de97",
+        "requestKeys": [
+          "collect-50846695152:2421226741:0",
+          "collect-50852614256:2421226741:0"
+        ],
+        "version": 1
+      }
+    },
+    {
+      "id": "2421226755",
+      "entries": [
+        [
+          "collect-50846695152:2421226755:0",
+          {
+            "at": "2026-12-21T16:35:29.447Z",
+            "code": "scrapling_http_201",
+            "id": "2421226755",
+            "owner": "50846695152",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226755",
+              "raw": "16分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "runId": "collect-50846695152",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ],
+        [
+          "collect-50852614256:2421226755:0",
+          {
+            "at": "2026-12-21T17:08:06.992Z",
+            "code": "scrapling_http_201",
+            "id": "2421226755",
+            "owner": "50852614256",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226755",
+              "raw": "16分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "runId": "collect-50852614256",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ],
+        [
+          "collect-50990888601:2421226755:0",
+          {
+            "at": "2026-12-22T06:39:54.108Z",
+            "code": "scrapling_http_201",
+            "id": "2421226755",
+            "owner": "50990888601",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226755",
+              "raw": "16分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "rejectedResponse": {
+              "bodyHash": "fe3dcb26050182b9f79923bbbfd695cd40db9d263f203cf375dc37b4d63952b1",
+              "diagnosticHash": "756cb05ca192d3db088d783080337c9ab6d2cefa2a891b295697d7379c8a7cde",
+              "httpStatus": 201
+            },
+            "runId": "collect-50990888601",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ]
+      ],
+      "prior": {
+        "expiresAt": "2026-12-22T16:35:29.447Z",
+        "id": "2421226755",
+        "issuedAt": "2026-12-22T06:12:14.870Z",
+        "maxAdditionalRequests": 1,
+        "reason": "user_authorized_exact_nine_failed_free_sources",
+        "requestHash": "ed0980278177ac4ec071c1c2d128edb27bedf9aa2c469fa66f35a18e3947abda",
+        "requestKeys": [
+          "collect-50846695152:2421226755:0",
+          "collect-50852614256:2421226755:0"
+        ],
+        "version": 1
+      }
+    },
+    {
+      "id": "2421226777",
+      "entries": [
+        [
+          "collect-50846695152:2421226777:0",
+          {
+            "at": "2026-12-21T16:38:27.845Z",
+            "code": "scrapling_http_201",
+            "id": "2421226777",
+            "owner": "50846695152",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226777",
+              "raw": "14分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "runId": "collect-50846695152",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ],
+        [
+          "collect-50852614256:2421226777:0",
+          {
+            "at": "2026-12-21T17:05:41.250Z",
+            "code": "scrapling_http_201",
+            "id": "2421226777",
+            "owner": "50852614256",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226777",
+              "raw": "14分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "runId": "collect-50852614256",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ],
+        [
+          "collect-50990888601:2421226777:0",
+          {
+            "at": "2026-12-22T06:42:57.081Z",
+            "code": "scrapling_http_201",
+            "id": "2421226777",
+            "owner": "50990888601",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226777",
+              "raw": "14分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "rejectedResponse": {
+              "bodyHash": "b5610c91960edd89de8b02b41ef2f2b1df1790459f834686f2294e9622a4a177",
+              "diagnosticHash": "115ff80b3afb0ac4a664cb6acda9741595b0e041996229913f3d2d49228e9752",
+              "httpStatus": 201
+            },
+            "runId": "collect-50990888601",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ]
+      ],
+      "prior": {
+        "expiresAt": "2026-12-22T16:38:27.845Z",
+        "id": "2421226777",
+        "issuedAt": "2026-12-22T06:12:14.870Z",
+        "maxAdditionalRequests": 1,
+        "reason": "user_authorized_exact_nine_failed_free_sources",
+        "requestHash": "21c022a874f3377e0d3f1d4e778e40e328fbb43a4adb462cf0b17f1e3f12c42f",
+        "requestKeys": [
+          "collect-50846695152:2421226777:0",
+          "collect-50852614256:2421226777:0"
+        ],
+        "version": 1
+      }
+    },
+    {
+      "id": "2421226797",
+      "entries": [
+        [
+          "collect-50846695152:2421226797:0",
+          {
+            "at": "2026-12-21T16:38:27.849Z",
+            "code": "scrapling_http_201",
+            "id": "2421226797",
+            "owner": "50846695152",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226797",
+              "raw": "12分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "runId": "collect-50846695152",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ],
+        [
+          "collect-50852614256:2421226797:0",
+          {
+            "at": "2026-12-21T17:08:06.993Z",
+            "code": "scrapling_http_201",
+            "id": "2421226797",
+            "owner": "50852614256",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226797",
+              "raw": "12分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "runId": "collect-50852614256",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ],
+        [
+          "collect-50990888601:2421226797:0",
+          {
+            "at": "2026-12-22T06:42:57.084Z",
+            "code": "scrapling_http_201",
+            "id": "2421226797",
+            "owner": "50990888601",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226797",
+              "raw": "12分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "rejectedResponse": {
+              "bodyHash": "830d40f1aaf296fc0477fdb5e969b076789d7b82bc469783a841ec16326bddd1",
+              "diagnosticHash": "d53a727bc5cae98d511796ef941bd2101cfb87ce23f6021527eedc6d8b38c145",
+              "httpStatus": 201
+            },
+            "runId": "collect-50990888601",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ]
+      ],
+      "prior": {
+        "expiresAt": "2026-12-22T16:38:27.849Z",
+        "id": "2421226797",
+        "issuedAt": "2026-12-22T06:12:14.870Z",
+        "maxAdditionalRequests": 1,
+        "reason": "user_authorized_exact_nine_failed_free_sources",
+        "requestHash": "490aab9c135bfe58cdb404bc18c5d545d2842cdb3876fe77d5702fb7b235856c",
+        "requestKeys": [
+          "collect-50846695152:2421226797:0",
+          "collect-50852614256:2421226797:0"
+        ],
+        "version": 1
+      }
+    },
+    {
+      "id": "2421226807",
+      "entries": [
+        [
+          "collect-50846695152:2421226807:0",
+          {
+            "at": "2026-12-21T16:38:27.848Z",
+            "code": "scrapling_http_201",
+            "id": "2421226807",
+            "owner": "50846695152",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226807",
+              "raw": "10分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "runId": "collect-50846695152",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ],
+        [
+          "collect-50852614256:2421226807:0",
+          {
+            "at": "2026-12-21T17:08:06.988Z",
+            "code": "scrapling_http_201",
+            "id": "2421226807",
+            "owner": "50852614256",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226807",
+              "raw": "10分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "runId": "collect-50852614256",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ],
+        [
+          "collect-50990888601:2421226807:0",
+          {
+            "at": "2026-12-22T06:42:57.078Z",
+            "code": "scrapling_http_201",
+            "id": "2421226807",
+            "owner": "50990888601",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226807",
+              "raw": "10分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "rejectedResponse": {
+              "bodyHash": "79beab0e61f417b84ed9dcd92949105dfcfb798cb2030396d2140625e3a4904b",
+              "diagnosticHash": "16da6f8bbb91fc3e5dde93e6a2657f751d78a8b1e9bd70e309e214a6b761be03",
+              "httpStatus": 201
+            },
+            "runId": "collect-50990888601",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ]
+      ],
+      "prior": {
+        "expiresAt": "2026-12-22T16:38:27.848Z",
+        "id": "2421226807",
+        "issuedAt": "2026-12-22T06:12:14.870Z",
+        "maxAdditionalRequests": 1,
+        "reason": "user_authorized_exact_nine_failed_free_sources",
+        "requestHash": "a3ee7f6f55dd688d6bdae804d79f14f7877de4da8c561d1b442549b9d82b5312",
+        "requestKeys": [
+          "collect-50846695152:2421226807:0",
+          "collect-50852614256:2421226807:0"
+        ],
+        "version": 1
+      }
+    },
+    {
+      "id": "2421226820",
+      "entries": [
+        [
+          "collect-50846695152:2421226820:0",
+          {
+            "at": "2026-12-21T16:38:27.849Z",
+            "code": "scrapling_http_201",
+            "id": "2421226820",
+            "owner": "50846695152",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226820",
+              "raw": "9分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "runId": "collect-50846695152",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ],
+        [
+          "collect-50852614256:2421226820:0",
+          {
+            "at": "2026-12-21T17:08:06.991Z",
+            "code": "scrapling_http_201",
+            "id": "2421226820",
+            "owner": "50852614256",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226820",
+              "raw": "9分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "runId": "collect-50852614256",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ],
+        [
+          "collect-50990888601:2421226820:0",
+          {
+            "at": "2026-12-22T06:42:57.082Z",
+            "code": "scrapling_http_201",
+            "id": "2421226820",
+            "owner": "50990888601",
+            "paid": false,
+            "provider": "scrapling",
+            "publicationEvidence": {
+              "kind": "relative_list_time",
+              "observedAt": "2026-12-21T16:34:25.832Z",
+              "productId": "2421226820",
+              "raw": "9分鐘前",
+              "sourceUrl": "https://www.8591.com.tw/v3/mall/list/21738?ware_type=2&price_start=10000&price_end=600000&time_sort=1",
+              "version": 1
+            },
+            "rejectedResponse": {
+              "bodyHash": "e38e0251e049e583596ea77d994a86ef37bdb7ab121c4f04e5f3abf38c1784e7",
+              "diagnosticHash": "49a543d7dec814290c194106992897e4c64d3a9817eec097094dc0bec7ce48e5",
+              "httpStatus": 201
+            },
+            "runId": "collect-50990888601",
+            "scheduledFor": "2026-12-21T16:30:00.000Z",
+            "status": "failed"
+          }
+        ]
+      ],
+      "prior": {
+        "expiresAt": "2026-12-22T16:38:27.849Z",
+        "id": "2421226820",
+        "issuedAt": "2026-12-22T06:12:14.870Z",
+        "maxAdditionalRequests": 1,
+        "reason": "user_authorized_exact_nine_failed_free_sources",
+        "requestHash": "ac3d9c0d82ed380bb9359a9833f72e15f6627c8e281d5a8b80401b4ffd84d2eb",
+        "requestKeys": [
+          "collect-50846695152:2421226820:0",
+          "collect-50852614256:2421226820:0"
+        ],
+        "version": 1
+      }
+    }
+  ]
+}
