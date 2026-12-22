@@ -1,0 +1,19 @@
+{
+  "before": "bafecd70d61856c06a9ddb3e2d0263600218bb2750128c980891981f7e8f509d",
+  "after": "ef1362d313a50a4a9836f0423dccb77f1b5dbf307532c2fbb06bee0a4b74abdb",
+  "delta": "14c61aa0837a0e1e22323d9d8a1792df4c3a0513b3adb082789e9c420694d898",
+  "allowedChanges": [
+    "cloud-state/commit-gate.test.mjs",
+    "cloud-state/object-store.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "activeBank": {
+    "version": 1,
+    "metadataHash": "a751255afc927a19a7c1e4532636b7e86ce70be78517678677a0c00aee7b2c12",
+    "npzHash": "394ddd9cd59eeeaec4844f195c9a50096d90944b91c3fdf699e50c2176ea9eba",
+    "fingerprint": "8e5581fd109f9f25d894c478b4bc48d70cda4a28555092699b4520e293223bca"
+  },
+  "qualificationRun": "0",
+  "qualificationReportHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "qualificationArchiveHash": "0000000000000000000000000000000000000000000000000000000000000000"
+}
