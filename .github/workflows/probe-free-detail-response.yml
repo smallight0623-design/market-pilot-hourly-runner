@@ -1,0 +1,37 @@
+name: Save one anomalous free detail response without production writes
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node bootstrap.mjs
+        env:
+          APPROVED_PACKAGE_SHA: 4830bbbfbf88247be23c9e1a9cf2b0de724ffb3552727f8a67e366df7fb6c2c8
+      - run: |
+          python - <<'PY'
+          import zipfile,json,hashlib
+          with zipfile.ZipFile('hourly-package.zip') as z:
+            m=json.loads(z.read('recognition-release-manifest.json'))
+            b=z.read('scrapling/requirements.txt');assert hashlib.sha256(b).hexdigest()==m['files']['scrapling/requirements.txt']
+            open('requirements.txt','wb').write(b)
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m venv .scrapling-venv && .scrapling-venv/bin/python -m pip install -r requirements.txt
+      - name: Read exact public URL once and preserve response without admitting it
+        run: .scrapling-venv/bin/python probe-free-detail-response.py
+      - run: node save-scrapling-soak.mjs
