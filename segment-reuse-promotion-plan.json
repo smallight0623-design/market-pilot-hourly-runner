@@ -1,0 +1,39 @@
+{
+  "before": "8fdd11d84114218039ca4b579503db12f71e76f31460911fa748da48deab94fc",
+  "candidate": "6867febc35a55ba586226cee3bb845b92354b76fe0ab7904185aeaa9a92c98e8",
+  "changed": [
+    "cloud-state/object-store.mjs",
+    "cloud-state/snapshot-segments.mjs",
+    "cloud-state/verified-segment-reuse.mjs",
+    "cloud-state/verified-segment-reuse.test.mjs",
+    "hourly/interleaved.test.mjs",
+    "hourly/main.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "recognitionUnchanged": true,
+  "facebookUnchanged": true,
+  "paidEnabled": false,
+  "productionWrites": 0,
+  "delta": "db3108be8356185ce0ca61507ff902cbe81ca5891cea4fd4799a7c321ce396a5",
+  "saveReuseOnly": true,
+  "after": "6867febc35a55ba586226cee3bb845b92354b76fe0ab7904185aeaa9a92c98e8",
+  "allowedChanges": [
+    "cloud-state/object-store.mjs",
+    "cloud-state/snapshot-segments.mjs",
+    "cloud-state/verified-segment-reuse.mjs",
+    "cloud-state/verified-segment-reuse.test.mjs",
+    "hourly/interleaved.test.mjs",
+    "hourly/main.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "qualificationRun": "0",
+  "activeBank": {
+    "version": 1,
+    "metadataHash": "a751255afc927a19a7c1e4532636b7e86ce70be78517678677a0c00aee7b2c12",
+    "npzHash": "394ddd9cd59eeeaec4844f195c9a50096d90944b91c3fdf699e50c2176ea9eba",
+    "fingerprint": "8e5581fd109f9f25d894c478b4bc48d70cda4a28555092699b4520e293223bca"
+  },
+  "qualificationHead": "0000000000000000000000000000000000000000",
+  "qualificationReportHash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "qualificationArchiveHash": "0000000000000000000000000000000000000000000000000000000000000000"
+}
