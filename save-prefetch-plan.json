@@ -1,0 +1,24 @@
+{
+  "before": "8fdd11d84114218039ca4b579503db12f71e76f31460911fa748da48deab94fc",
+  "candidate": "9ca7d5ea851909a0a06661f401873c00290207af8d62d4e6e1344ef431863cc4",
+  "changed": [
+    "cloud-state/object-store.mjs",
+    "cloud-state/pre-gate-read.test.mjs",
+    "hourly/main.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "recognitionUnchanged": true,
+  "facebookUnchanged": true,
+  "paidEnabled": false,
+  "productionWrites": 0,
+  "delta": "133e0f36c5cd81d03616261d2033bfd80832ffb2c9e6f1b126a3e08a897c20e2",
+  "savePrefetchOnly": true,
+  "after": "9ca7d5ea851909a0a06661f401873c00290207af8d62d4e6e1344ef431863cc4",
+  "allowedChanges": [
+    "cloud-state/object-store.mjs",
+    "cloud-state/pre-gate-read.test.mjs",
+    "hourly/main.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "qualificationRun": "0"
+}
