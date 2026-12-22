@@ -1,0 +1,28 @@
+{
+  "before": "8fdd11d84114218039ca4b579503db12f71e76f31460911fa748da48deab94fc",
+  "candidate": "5820f31e3a4b82aae566b5e13d23388118559a01a1e26c628a1fb457417a4032",
+  "changed": [
+    "cloud-state/object-store.mjs",
+    "cloud-state/snapshot-segments.mjs",
+    "cloud-state/verified-segment-reuse.mjs",
+    "cloud-state/verified-segment-reuse.test.mjs",
+    "hourly/main.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "recognitionUnchanged": true,
+  "facebookUnchanged": true,
+  "paidEnabled": false,
+  "productionWrites": 0,
+  "delta": "904f8020ef128aabbae91374255240aa79795664794c7a7b9337411de1490e8a",
+  "saveReuseOnly": true,
+  "after": "5820f31e3a4b82aae566b5e13d23388118559a01a1e26c628a1fb457417a4032",
+  "allowedChanges": [
+    "cloud-state/object-store.mjs",
+    "cloud-state/snapshot-segments.mjs",
+    "cloud-state/verified-segment-reuse.mjs",
+    "cloud-state/verified-segment-reuse.test.mjs",
+    "hourly/main.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "qualificationRun": "0"
+}
