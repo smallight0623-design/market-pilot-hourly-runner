@@ -35,3 +35,6 @@ jobs:
       - name: Read exact public URL once and preserve response without admitting it
         run: .scrapling-venv/bin/python probe-free-detail-response.py
       - run: node save-scrapling-soak.mjs
+      - name: Reproduce the existing four concurrent readers without admitting replies
+        run: .scrapling-venv/bin/python probe-free-detail-response.py --batch
+      - run: node save-scrapling-soak.mjs
