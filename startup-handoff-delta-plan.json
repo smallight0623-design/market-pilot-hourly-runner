@@ -18,7 +18,18 @@
     "npzHash": "394ddd9cd59eeeaec4844f195c9a50096d90944b91c3fdf699e50c2176ea9eba",
     "fingerprint": "8e5581fd109f9f25d894c478b4bc48d70cda4a28555092699b4520e293223bca"
   },
-  "qualificationRun": "0",
-  "qualificationReportHash": "0000000000000000000000000000000000000000000000000000000000000000",
-  "qualificationArchiveHash": "0000000000000000000000000000000000000000000000000000000000000000"
+  "qualificationRun": "51052210874",
+  "qualificationReportHash": "9a6c2d45e31d4d1d6cadcd2bbe2e5c67d3e3b5762a24a1dd4aedf5fb440f1f7b",
+  "qualificationArchiveHash": "cf1307ed1440b5fee1c971c94c2de4991ff7cfa9e612f953c305254e727062d9",
+  "runtimeColdRun": "51049003569",
+  "runtimeWarmRun": "51052143970",
+  "runtimeHeadSha": "f2e24e39c48fa42c2fcd10b780e894543b473e29",
+  "runtimeFiles": {
+    "hourly-startup-candidate.yml.txt": "72d7de9aaea649048078348f5d327c582cc66f966300dc67836534c431dfd0b0",
+    "recognition-runtime-verify.py": "85d7561aad3c2f8c7ebf987ed6be1fdb668d14aea43f1a434632711f5fab7dd8",
+    "recognition-runtime-verify.test.py": "15e5d5aeabed354238ebffa584ce770070119fb21f0b26ec28df4a7eddb71d8c",
+    ".github/workflows/verify-runtime-cache.yml": "91319b87987cbe63fb25cf386a64c92919913cd6009065cd885b8ac8aa872996"
+  },
+  "originalWorkflowHash": "dfa10e4ff5426dabc416d7e045607ab08efd900258060d91db326717d73205dc",
+  "candidateWorkflowHash": "72d7de9aaea649048078348f5d327c582cc66f966300dc67836534c431dfd0b0"
 }
