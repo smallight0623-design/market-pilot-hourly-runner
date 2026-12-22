@@ -34,8 +34,14 @@ jobs:
       - name: Full affected store, account, gift and delivery regression
         working-directory: app
         run: |
-          node --test --test-concurrency=2 cloud-state/*.test.mjs hourly/*.test.mjs scrapling/*.test.mjs scrappey/retry-policy.test.mjs gifts/*.test.mjs > "$RUNNER_TEMP/save-prefetch-tests.log" 2>&1 || { tail -80 "$RUNNER_TEMP/save-prefetch-tests.log"; exit 1; }
+          node --test --test-concurrency=2 cloud-state/*.test.mjs hourly/*.test.mjs scrapling/*.test.mjs scrappey/retry-policy.test.mjs gifts/*.test.mjs > "$RUNNER_TEMP/save-prefetch-tests.log" 2>&1 || { grep -A 32 -B 3 'not ok' "$RUNNER_TEMP/save-prefetch-tests.log"; tail -12 "$RUNNER_TEMP/save-prefetch-tests.log"; exit 1; }
           tail -8 "$RUNNER_TEMP/save-prefetch-tests.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: save-prefetch-regression
+          path: ${{ runner.temp }}/save-prefetch-tests.log
+          retention-days: 7
       - name: ABBA identical-data contention benchmark without source or delivery calls
         run: node --expose-gc --max-old-space-size=2048 benchmark-pre-gate.mjs
       - uses: actions/upload-artifact@v4
