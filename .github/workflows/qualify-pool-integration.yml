@@ -1,0 +1,50 @@
+name: Qualify account recognition pool integration
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: isolated-pool-integration-qualification
+  cancel-in-progress: false
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Materialize only the exact candidate package
+        run: |
+          node materialize-pool-integration.mjs
+          APPROVED_PACKAGE_SHA=$(python -c "import json;print(json.load(open('pool-integration-plan.json'))['after'])") node bootstrap.mjs
+          python extract-pool-integration.py
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m venv .scrapling-venv && .scrapling-venv/bin/python -m pip install -r app/scrapling/requirements.txt
+      - run: .scrapling-venv/bin/python -m unittest discover -s app/scrapling -p 'test_*.py'
+      - name: Verify application, coordinator and publication regressions
+        working-directory: app
+        run: |
+          mkdir -p ../probe-private
+          node --test --test-concurrency=2 cloud-state/*.test.mjs hourly/*.test.mjs scrapling/*.test.mjs scrappey/*.test.mjs gifts/*.test.mjs alerts/*.test.mjs favorites/*.test.mjs resource-library/*.test.mjs facebook/*.test.mjs recognition/fixed-proof.test.mjs > ../probe-private/pool-integration-tests.log 2>&1 || { grep -A 32 -B 3 'not ok' ../probe-private/pool-integration-tests.log; tail -12 ../probe-private/pool-integration-tests.log; exit 1; }
+          tail -8 ../probe-private/pool-integration-tests.log
+      - name: Verify workflow guards and worker broker capability
+        run: |
+          node --check production-recognition-broker.mjs
+          node --check production-recognition-worker.mjs
+          node --test recognition-workflow.test.mjs worker-blob-capability.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pool-integration-regression
+          path: probe-private/pool-integration-tests.log
+          retention-days: 7

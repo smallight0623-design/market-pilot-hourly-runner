@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "before": "a1e3dd38c8b65cf6ebd758245756c4690ba1692226be3c2b8167f9010137351c",
+  "after": "d1f51a02c3112d951078e62b9ccc8c81582254b2724a821495471ef041210810",
+  "delta": "43489c9c4382fda7f2494c3868021c3c995788887256b3a09c78a0d536bff814",
+  "allowedChanges": [
+    "cloud-state/r2-transport.mjs",
+    "hourly/live.mjs",
+    "hourly/main.mjs",
+    "hourly/recognition-input.mjs",
+    "hourly/recognition-input.test.mjs",
+    "hourly/remote-recognition-pool.mjs",
+    "hourly/remote-recognition-pool.test.mjs",
+    "hourly/runner.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "executionPolicy": "complete-selected-auxiliary-v1",
+  "formalIntegrationImplemented": true,
+  "formalDeployed": false
+}

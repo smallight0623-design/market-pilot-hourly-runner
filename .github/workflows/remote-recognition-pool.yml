@@ -1,0 +1,79 @@
+name: Coordinator-assigned account recognition pool
+run-name: Account recognition ${{ inputs.plan_hash }}
+on:
+  workflow_dispatch:
+    inputs:
+      plan_hash:
+        required: true
+        type: string
+      release:
+        required: true
+        type: string
+      matrix:
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: account-recognition-${{ inputs.plan_hash }}
+  cancel-in-progress: false
+jobs:
+  recognize:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.release == vars.APPROVED_PACKAGE_SHA && vars.REMOTE_RECOGNITION_HOSTS != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(inputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Download the currently approved release and verify its immutable manifest
+        run: |
+          node bootstrap.mjs
+          python extract-roundtrip-package.py
+        env:
+          APPROVED_PACKAGE_SHA: ${{ inputs.release }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: python
+        run: echo "version=$(python -c 'import sys; print(sys.version.split()[0])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: runtime
+        with:
+          path: .recognition-venv
+          key: cpu-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.version }}-${{ hashFiles('app/recognition/requirements-linux.txt', 'recognition-runtime-verify.py') }}-torch215cpu-tv0292cpu
+      - if: steps.runtime.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .recognition-venv
+          .recognition-venv/bin/python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu > "$RUNNER_TEMP/torch-install.log" 2>&1
+          .recognition-venv/bin/python -m pip install -r app/recognition/requirements-linux.txt > "$RUNNER_TEMP/pattern-install.log" 2>&1
+      - run: .recognition-venv/bin/python recognition-runtime-verify.py
+        env:
+          EXPECTED_PYTHON_VERSION: ${{ steps.python.outputs.version }}
+      - name: Verify fixed recognition assets
+        run: node bootstrap-recognition.mjs
+        env:
+          RECOGNITION_ASSETS_REQUIRED: '1'
+          APPROVED_PACKAGE_SHA: ${{ inputs.release }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Recognize the coordinator-assigned pair with immutable blob access
+        run: node --max-old-space-size=1024 production-recognition-broker.mjs
+        env:
+          APPROVED_PACKAGE_SHA: ${{ inputs.release }}
+          REMOTE_PLAN_HASH: ${{ inputs.plan_hash }}
+          REMOTE_HOST: ${{ matrix.host }}
+          RECOGNITION_PYTHON: ${{ github.workspace }}/.recognition-venv/bin/python
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
