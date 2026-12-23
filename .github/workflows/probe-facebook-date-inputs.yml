@@ -1,0 +1,68 @@
+name: One-off budgeted known-positive Facebook date comparison
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [start, resume]
+        default: start
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: market-pilot-facebook-publisher
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Download the exact accepted Facebook library
+        run: node bootstrap.mjs
+        env:
+          APPROVED_PACKAGE_SHA: 204309eda28c21809936f1b86ddd6707ce1ceb0f56a23e3035d8271f75cd60ca
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Verify immutable application and extract safely
+        run: |
+          python - <<'PY'
+          import zipfile,pathlib,json,hashlib
+          with zipfile.ZipFile('hourly-package.zip') as z:
+            assert len(z.namelist())==len(set(z.namelist()))
+            assert sum(i.file_size for i in z.infolist())<=192*1024*1024
+            for i in z.infolist():
+              p=pathlib.PurePosixPath(i.filename)
+              assert not p.is_absolute() and '..' not in p.parts and ':' not in i.filename and chr(92) not in i.filename and (i.external_attr>>16)&0o170000!=0o120000
+            for n,h in json.loads(z.read('recognition-release-manifest.json'))['files'].items():assert hashlib.sha256(z.read(n)).hexdigest()==h
+            z.extractall('app')
+          PY
+      - name: Budget, lease, unknown-trigger, replay and no-import guards
+        run: |
+          node --test fb-date-probe-policy.test.mjs
+          node --check probe-facebook-date-inputs.mjs
+          node --test app/facebook/collection-limits.test.mjs app/facebook/collection-accounting.test.mjs app/facebook/cas-store.test.mjs
+      - name: Three date formats; original ledger reservations before each request; never publish
+        run: node --max-old-space-size=2048 probe-facebook-date-inputs.mjs
+        env:
+          FB_DATE_PROBE_MODE: ${{ inputs.mode }}
+          FB_COLLECTION_LIMITS: ${{ vars.FB_COLLECTION_LIMITS }}
+          FB_OBSERVATION_TRIAL: ${{ vars.FB_OBSERVATION_TRIAL }}
+          FB_APPROVED_PACKAGE_SHA: ${{ vars.FB_APPROVED_PACKAGE_SHA }}
+          PAID_8591_ENABLED: ${{ vars.PAID_8591_ENABLED }}
+          PAID_FB_COLLECTION_ENABLED: ${{ vars.PAID_FB_COLLECTION_ENABLED }}
+          BRIGHTDATA_API_KEY: ${{ secrets.BRIGHTDATA_API_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: facebook-date-diagnostic
+          path: probe-private/
+          retention-days: 7
