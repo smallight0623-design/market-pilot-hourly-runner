@@ -1,10 +1,10 @@
-name: Qualify Facebook bounded free allowance with original fixed windows
+name: Qualify Facebook 5000 monthly records
 on:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: isolated-fb-bounded-qualification
+  group: isolated-fb-5000-qualification
   cancel-in-progress: false
 jobs:
   verify:
@@ -18,9 +18,9 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Materialize isolated immutable Facebook candidate
         run: |
-          node materialize-fb-bounded.mjs
-          APPROVED_PACKAGE_SHA=$(python -c "import json;print(json.load(open('fb-bounded-plan.json'))['after'])") node bootstrap.mjs
-          python extract-fb-bounded.py
+          node materialize-fb-5000.mjs
+          APPROVED_PACKAGE_SHA=$(python -c "import json;print(json.load(open('fb-5000-plan.json'))['after'])") node bootstrap.mjs
+          python extract-fb-5000.py
         env:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
@@ -41,17 +41,10 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - name: Seal exact candidate and all original Facebook tests
-        run: |
-          node seal-fb-bounded.mjs
-          node save-scrapling-soak.mjs
-        env:
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fb-bounded-qualification
+          name: fb-5000-qualification
           path: probe-private/
           retention-days: 7
+

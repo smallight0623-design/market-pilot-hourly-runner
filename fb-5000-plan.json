@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "before": "204309eda28c21809936f1b86ddd6707ce1ceb0f56a23e3035d8271f75cd60ca",
+  "after": "71f5161c8b03dc92a0544fecfd790536cd4cf65a8e1ce95349b40063841a8217",
+  "delta": "3624e06147a998d68f065d3c2f6db3b1dd21be73b3f47ca3a7f855a36f3f363c",
+  "allowedChanges": [
+    "facebook/collection-limits.mjs",
+    "facebook/collection-limits.test.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "monthlyLimit": 5000,
+  "perRunLimit": 20
+}
