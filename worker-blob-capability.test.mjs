@@ -7,3 +7,12 @@ test('operation and upload budgets stop further writes',async()=>{const f=fixtur
 test('ambiguous immutable write is not silently retried or called successful',async()=>{let calls=0;const f=createBlobCapability({async putBlob(){calls++;throw Error('immutable_write_uncertain');}});await assert.rejects(f.handle({id:1,op:'putBlob',body:'YQ=='}),/immutable_write_uncertain/);assert.equal(calls,1);assert.equal(f.usage.puts,0);});
 test('IPC client round trips exact bytes through only the broker capability',async()=>{const f=fixture(),channel=new EventEmitter();channel.send=(message,callback)=>{callback();queueMicrotask(async()=>{try{channel.emit('message',{type:'blob_response',id:message.id,value:await f.handle(message)});}catch(e){channel.emit('message',{type:'blob_response',id:message.id,error:e.message});}});};const c=createBlobClient(channel),b=Buffer.from('proof'),ref=await c.putBlob(b);assert.deepEqual(await c.readBlob(ref.hash,100),b);assert.equal(f.calls.transact,0);c.close();});
 test('lost broker connection rejects outstanding work rather than fabricating a receipt',async()=>{const channel=new EventEmitter();channel.send=(_,callback)=>callback();const c=createBlobClient(channel),pending=c.putBlob(Buffer.from('a'));channel.emit('disconnect');await assert.rejects(pending,/blob_rpc_disconnected/);c.close();});
+
+test('valid source images above the result-envelope limit remain readable within the unchanged 12MiB image cap',async()=>{
+ const f=fixture(),image=Buffer.alloc(6*1024*1024,7),hash=sha(image);f.blobs.set(hash,image);
+ const value=await f.handle({id:1,op:'readBlob',hash,maxBytes:12*1024*1024});assert.deepEqual(Buffer.from(value.body,'base64'),image);
+ await assert.rejects(f.handle({id:2,op:'readBlob',hash,maxBytes:5*1024*1024}),/blob_rpc_read_invalid/);
+ await assert.rejects(f.handle({id:3,op:'readBlob',hash,maxBytes:12*1024*1024+1}),/blob_rpc_read_limit/);
+ await assert.rejects(f.handle({id:4,op:'putBlob',body:image.toString('base64')}),/blob_rpc_body/);
+ assert.equal(f.calls.put,0);assert.equal(f.calls.transact,0);
+});

@@ -7,7 +7,7 @@ export function createBlobCapability(store,{maxCalls=120,maxUploadBytes=40*1024*
   assert(Number.isSafeInteger(message?.id)&&message.id>0&&message.id<10000,'blob_rpc_id');assert(++usage.calls<=maxCalls,'blob_rpc_budget');
   if(message.op==='readBlob'){
    assert(/^[a-f0-9]{64}$/.test(message.hash??''),'blob_rpc_hash');assert(Number.isSafeInteger(message.maxBytes)&&message.maxBytes>0&&message.maxBytes<=12*1024*1024,'blob_rpc_read_limit');
-   const b=await store.getBlob(message.hash,{fresh:true});assert(Buffer.isBuffer(b)&&b.length<=Math.min(limit,message.maxBytes)&&hash(b)===message.hash,'blob_rpc_read_invalid');usage.reads++;return{body:b.toString('base64')};
+   const b=await store.getBlob(message.hash,{fresh:true});assert(Buffer.isBuffer(b)&&b.length<=message.maxBytes&&hash(b)===message.hash,'blob_rpc_read_invalid');usage.reads++;return{body:b.toString('base64')};
   }
   if(message.op==='putBlob'){
    assert(typeof message.body==='string'&&message.body.length<=4*Math.ceil(limit/3)&&/^[A-Za-z0-9+/]*={0,2}$/.test(message.body),'blob_rpc_body');const b=Buffer.from(message.body,'base64');
