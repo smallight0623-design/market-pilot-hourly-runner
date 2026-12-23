@@ -19,6 +19,9 @@ jobs:
   collection:
     if: ${{ vars.PAID_8591_ENABLED == 'true' || vars.FREE_8591_COLLECTION_ENABLED == 'true' || vars.FREE_8591_PUBLISH_ENABLED == 'true' }}
     name: Account discovery and snapshot collection
+    permissions:
+      contents: read
+      actions: write
     concurrency:
       group: market-pilot-account-collector
       cancel-in-progress: false
@@ -107,6 +110,8 @@ jobs:
           exit "$result"
         env:
           ACCOUNT_WORK_ROLE: collect
+          REMOTE_COLLECTION_HOSTS: ${{ vars.REMOTE_COLLECTION_HOSTS }}
+          REMOTE_COLLECTION_TOKEN: ${{ vars.REMOTE_COLLECTION_HOSTS != '' && vars.FREE_8591_COLLECTION_ENABLED == 'true' && github.token || '' }}
           SCRAPLING_PYTHON: ${{ github.workspace }}/.scrapling-venv/bin/python
           DETAIL_PROVIDER: ${{ (vars.FREE_8591_COLLECTION_ENABLED == 'true' || vars.FREE_8591_PUBLISH_ENABLED == 'true') && 'scrapling' || 'scrappey' }}
           SCRAPPEY_API_KEY: ${{ vars.PAID_8591_ENABLED == 'true' && secrets.SCRAPPEY_API_KEY || '' }}
@@ -268,6 +273,7 @@ jobs:
         env:
           ACCOUNT_WORK_ROLE: analyze
           REMOTE_RECOGNITION_HOSTS: ${{ vars.REMOTE_RECOGNITION_HOSTS }}
+          REMOTE_PUBLICATION_HOSTS: ${{ vars.REMOTE_PUBLICATION_HOSTS }}
           REMOTE_RECOGNITION_TOKEN: ${{ vars.REMOTE_RECOGNITION_HOSTS != '' && github.token || '' }}
           DETAIL_PROVIDER: ${{ (vars.FREE_8591_COLLECTION_ENABLED == 'true' || vars.FREE_8591_PUBLISH_ENABLED == 'true') && 'scrapling' || 'scrappey' }}
           SCRAPPEY_API_KEY: ${{ vars.PAID_8591_ENABLED == 'true' && secrets.SCRAPPEY_API_KEY || '' }}

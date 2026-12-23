@@ -1,0 +1,59 @@
+name: Coordinator-assigned account detail collection
+run-name: Account details ${{ inputs.plan_hash }}
+on:
+  workflow_dispatch:
+    inputs:
+      plan_hash:
+        required: true
+        type: string
+      release:
+        required: true
+        type: string
+      matrix:
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: account-details-${{ inputs.plan_hash }}
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.release == vars.APPROVED_PACKAGE_SHA && vars.REMOTE_COLLECTION_HOSTS != '' && vars.FREE_8591_COLLECTION_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix: ${{ fromJSON(inputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Download verified approved package
+        run: |
+          node bootstrap.mjs
+          python extract-roundtrip-package.py
+        env:
+          APPROVED_PACKAGE_SHA: ${{ inputs.release }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - run: npm ci --prefix app/cloud-state --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install approved free reader
+        run: python -m venv .scrapling-venv && .scrapling-venv/bin/python -m pip install -r app/scrapling/requirements.txt
+      - name: Read only assigned public details
+        run: node remote-detail-worker.mjs
+        env:
+          APPROVED_PACKAGE_SHA: ${{ inputs.release }}
+          REMOTE_PLAN_HASH: ${{ inputs.plan_hash }}
+          REMOTE_HOST: ${{ matrix.host }}
+          SCRAPLING_PYTHON: ${{ github.workspace }}/.scrapling-venv/bin/python
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}

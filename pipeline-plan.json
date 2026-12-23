@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "before": "d1f51a02c3112d951078e62b9ccc8c81582254b2724a821495471ef041210810",
+  "after": "6806754f46d7f7149dcdd162ebab1d9b707dafa21bda1fc9793920b5cc51f0a0",
+  "delta": "b4777a669e87047517f341f5466b62db0d426b4968e27d8105b9225d13cf2664",
+  "allowedChanges": [
+    "cloud-state/r2-transport.mjs",
+    "discord-card.mjs",
+    "hourly/card-latency.test.mjs",
+    "hourly/card-read-views.test.mjs",
+    "hourly/card-renderer.mjs",
+    "hourly/delivery-recovery.mjs",
+    "hourly/discord.mjs",
+    "hourly/live.mjs",
+    "hourly/main.mjs",
+    "hourly/remote-detail-pool.mjs",
+    "hourly/remote-detail-pool.test.mjs",
+    "hourly/remote-list-pool.mjs",
+    "hourly/remote-list-pool.test.mjs",
+    "hourly/remote-publication-journal.mjs",
+    "hourly/remote-publication-pool.mjs",
+    "hourly/remote-publication-pool.test.mjs",
+    "hourly/remote-publication-worker.mjs",
+    "hourly/runner.mjs",
+    "recognition-release-manifest.json",
+    "scrapling/live-reader.mjs"
+  ],
+  "executionPolicy": "complete-selected-auxiliary-v1",
+  "formalIntegrationImplemented": true,
+  "formalDeployed": false
+}
