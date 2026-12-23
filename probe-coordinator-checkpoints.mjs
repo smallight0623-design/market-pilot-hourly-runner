@@ -8,6 +8,7 @@ const first=make(),store=first.store,clients=[first.transport.client],now=Date.n
 const context={release:e.APPROVED_PACKAGE_SHA,config:{revision:180,replayOnly:true},library:reference.bank.fingerprint},options={runId:'coordinator-'+e.GITHUB_RUN_ID,context,executionRelease:context.release,bank:reference.rows[0].result.skinBankIdentity,fixedAssets:{manifestHash:digest(assets),supplementHash:JSON.parse(assets).files['sift-supplement.json'].sha256},executionPolicy:reference.executionPatch.policy,batchId:'state-probe',owner:'saved-evidence-replay',clock:Date.now,admitNewWork:async()=>true};
 let status='failed',failure=null,summary=null;
 try{
+ await store.initialize();
  for(const [index,row]of reference.rows.slice(0,2).entries()){
   assert.equal(row.result.referenceAssetManifestHash,digest(assets));const originals=[];
   for(const [n,name]of row.fixtures.entries()){const bytes=await fs.readFile('app/recognition/fixtures/'+name);assert.equal(digest(bytes),row.sourceHashes[n]);originals.push({bytes});}
