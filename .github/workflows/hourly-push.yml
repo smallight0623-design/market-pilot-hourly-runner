@@ -448,7 +448,7 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
       - name: Facebook collection and pending continuation
         working-directory: app
-        run: node --input-type=module -e "const limits=JSON.parse(process.env.FB_COLLECTION_LIMITS||'null');if(limits?.version!==1||limits.maxPostsPerRun!==20||limits.monthlyReservedRecords!==4000)throw Error('fb_bounded_allowance_required');const {run}=await import('./facebook/checkpoint-entry.mjs');await run()"
+        run: node --input-type=module -e "const limits=JSON.parse(process.env.FB_COLLECTION_LIMITS||'null');if(limits?.version!==1||limits.maxPostsPerRun!==20||![4000,5000].includes(limits.monthlyReservedRecords))throw Error('fb_bounded_allowance_required');const {run}=await import('./facebook/checkpoint-entry.mjs');await run()"
         env:
           ADOPTED_RECOGNITION: v1
           YOLO_AUTOINSTALL: 'false'
