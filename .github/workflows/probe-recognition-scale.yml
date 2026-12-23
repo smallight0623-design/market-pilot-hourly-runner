@@ -1,0 +1,169 @@
+name: Isolated staged recognition capacity
+on:
+  workflow_dispatch:
+    inputs:
+      machines:
+        type: choice
+        required: true
+        options: ['2', '5', '10', '20']
+      reference_run:
+        type: string
+        required: true
+      reference_head:
+        type: string
+        required: true
+      reference_sha:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: isolated-staged-recognition-capacity
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      machines: ${{ steps.plan.outputs.machines }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require a successful reviewed consistency reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REFERENCE_RUN: ${{ inputs.reference_run }}
+          REFERENCE_HEAD: ${{ inputs.reference_head }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';
+          assert.match(process.env.REFERENCE_RUN,/^[0-9]+$/);assert.match(process.env.REFERENCE_HEAD,/^[a-f0-9]{40}$/);
+          const run=JSON.parse(execFileSync('gh',['api','repos/'+process.env.GITHUB_REPOSITORY+'/actions/runs/'+process.env.REFERENCE_RUN],{encoding:'utf8'}));
+          assert.equal(run.conclusion,'success');assert.equal(run.head_sha,process.env.REFERENCE_HEAD);assert.equal(run.path,'.github/workflows/probe-complete-auxiliary.yml');
+          JS
+      - uses: actions/download-artifact@v4
+        with:
+          name: auxiliary-completion-comparison
+          run-id: ${{ inputs.reference_run }}
+          github-token: ${{ github.token }}
+          path: reference
+      - id: plan
+        env:
+          MACHINES: ${{ inputs.machines }}
+          REFERENCE_SHA: ${{ inputs.reference_sha }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs/promises';import assert from 'node:assert/strict';import{createHash}from'node:crypto';import{scalePlan}from'./recognition-scale-policy.mjs';
+          assert.match(process.env.REFERENCE_SHA,/^[a-f0-9]{64}$/);const b=await fs.readFile('reference/recognition-serial.json');assert.equal(createHash('sha256').update(b).digest('hex'),process.env.REFERENCE_SHA);
+          const r=JSON.parse(b),c=JSON.parse(await fs.readFile('reference/parallel-comparison.json'));assert.equal(c.status,'parallel_recognition_semantically_matched');assert.equal(c.recognitionDecisionsAndEvidenceIdentical,true);assert.equal(r.executionPolicy,'complete-selected-auxiliary-v1');
+          const p=scalePlan(Number(process.env.MACHINES));await fs.appendFile(process.env.GITHUB_OUTPUT,'machines='+JSON.stringify(p.allocation.map(x=>x.machine))+'\n');
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scale-reference
+          path: reference/
+          retention-days: 7
+  recognition:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        machine: ${{ fromJson(needs.prepare.outputs.machines) }}
+    steps:
+      - run: echo "PROBE_JOB_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: scale-reference
+          path: reference
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Download unchanged accepted recognition package and exact active bank
+        run: |
+          node bootstrap.mjs
+          cp hourly-package.zip baseline.zip
+          python - <<'PY'
+          import zipfile,pathlib,json,hashlib
+          with zipfile.ZipFile('hourly-package.zip')as z:
+            assert sum(i.file_size for i in z.infolist())<=192*1024*1024
+            for i in z.infolist():
+              n=pathlib.PurePosixPath(i.filename)
+              assert not n.is_absolute() and '..' not in n.parts and ':' not in i.filename and chr(92) not in i.filename and (i.external_attr>>16)&0o170000!=0o120000
+            m=json.loads(z.read('recognition-release-manifest.json'))
+            for n,h in m['files'].items():assert hashlib.sha256(z.read(n)).hexdigest()==h,n
+            z.extractall('app')
+          PY
+          node download-parallel-recognition-assets.mjs
+          python prepare-complete-auxiliary-probe.py
+        env:
+          APPROVED_PACKAGE_SHA: 8fdd11d84114218039ca4b579503db12f71e76f31460911fa748da48deab94fc
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: python
+        run: echo "version=$(python -c 'import sys; print(sys.version.split()[0])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: runtime
+        with:
+          path: .recognition-venv
+          key: cpu-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.version }}-${{ hashFiles('app/recognition/requirements-linux.txt', 'recognition-runtime-verify.py') }}-torch215cpu-tv0292cpu
+      - if: steps.runtime.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .recognition-venv
+          .recognition-venv/bin/python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu > "$RUNNER_TEMP/torch-install.log" 2>&1
+          .recognition-venv/bin/python -m pip install -r app/recognition/requirements-linux.txt > "$RUNNER_TEMP/pattern-install.log" 2>&1
+      - run: .recognition-venv/bin/python recognition-runtime-verify.py
+        env:
+          EXPECTED_PYTHON_VERSION: ${{ steps.python.outputs.version }}
+      - name: Same recognition code and inputs; no production credentials
+        run: node --max-old-space-size=1024 recognition-scale-probe.mjs "$MACHINES" "$MACHINE"
+        env:
+          MACHINES: ${{ inputs.machines }}
+          MACHINE: ${{ matrix.machine }}
+          REFERENCE_SHA: ${{ inputs.reference_sha }}
+          RECOGNITION_PYTHON: ${{ github.workspace }}/.recognition-venv/bin/python
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scale-worker-${{ matrix.machine }}
+          path: probe-private/scale-*.json
+          retention-days: 7
+  compare:
+    needs: recognition
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: scale-reference
+          path: reference
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: scale-worker-*
+          merge-multiple: true
+          path: results
+      - run: node compare-recognition-scale.mjs "$MACHINES"
+        env:
+          MACHINES: ${{ inputs.machines }}
+          REFERENCE_SHA: ${{ inputs.reference_sha }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scale-comparison
+          path: results/
+          retention-days: 7
