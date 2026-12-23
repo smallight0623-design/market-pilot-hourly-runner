@@ -1,6 +1,7 @@
 import fs from'node:fs/promises';import assert from'node:assert/strict';
 import{R2Transport}from'./app/cloud-state/r2-transport.mjs';import{ObjectSnapshotStore}from'./app/cloud-state/object-store.mjs';import{digest}from'./app/cloud-state/storage.mjs';import{operational}from'./app/hourly/policy.mjs';
-import{registerRemoteRecognitionBatch,adoptRemoteRecognitionBatch}from'./app/hourly/remote-recognition-coordinator.mjs';import{readRecognitionCheckpoint,validateCheckpointImages}from'./app/hourly/recognition-checkpoint.mjs';
+import{registerRemoteRecognitionBatch,adoptRemoteRecognitionBatch,recordRemoteRecognitionProgressBatch}from'./app/hourly/remote-recognition-coordinator.mjs';import{readRecognitionCheckpoint,validateCheckpointImages}from'./app/hourly/recognition-checkpoint.mjs';
+import{executeRemoteRecognition}from'./app/hourly/remote-recognition-worker.mjs';
 const e=process.env;assert.equal(e.GITHUB_REPOSITORY,'smallight0623-design/market-pilot-hourly-runner');assert(/^\d+$/.test(e.GITHUB_RUN_ID??''));assert.equal(e.APPROVED_PACKAGE_SHA,'6867febc35a55ba586226cee3bb845b92354b76fe0ab7904185aeaa9a92c98e8');
 const prefix='i015-trial/coordinator-probe-'+e.GITHUB_RUN_ID;assert(/^i015-trial\/coordinator-probe-\d+$/.test(prefix));
 const make=()=>{const transport=new R2Transport({endpoint:e.R2_ENDPOINT,bucket:'market-pilot-state-trial',prefix,accessKeyId:e.R2_ACCESS_KEY_ID,secretAccessKey:e.R2_SECRET_ACCESS_KEY},{maxRequests:500,maxUploadBytes:80*1024*1024});return{transport,store:new ObjectSnapshotStore(transport,{compressSnapshots:true,cacheSnapshots:true,reuseOwnedSegments:true,serializeCommits:true})};};
@@ -24,6 +25,21 @@ try{
  const next=results(await registerRemoteRecognitionBatch(store,proposals,options));assert(next[0].claim.generation>current[1].claim.generation);assert.notEqual(next[0].claim.assignmentId,current[0].claim.assignmentId);
  await store.transact(state=>{operational(state).candidates[proposals[0].entry.row.id].prepared.row.askingPrice++;});
  const changed=await adoptRemoteRecognitionBatch(store,next,options);assert.equal(changed.checkpointed.length,1);assert.equal(changed.skipped[0].reason,'source_changed');
- summary={staleClaimsRejected:2,checkpointedInOneCommit:2,repeatedAdmissions:0,freshStoreVerified:2,generationAfterCleanupMonotonic:true,changedSourceSkipped:true,otherSourceStillCheckpointed:true,outboxEmpty:true,sourceEvidenceRun:'51237588084',modelEvidenceReplayed:true,notNewPackageModelQualification:true};status='completed';
+ // Synthetic interruption of qualified evidence exercises durable progress,
+ // not a new model-quality experiment. A replacement worker must receive the
+ // original partial report and may not admit it as a completed checkpoint.
+ const p=proposals[1],progressPlan=await registerRemoteRecognitionBatch(store,[p],options),partial=results(progressPlan)[0];
+ partial.envelope.report=structuredClone(partial.envelope.report);partial.envelope.report.complete=false;
+ const image=partial.envelope.report.images[0];image.status='partial';image.skins.primaryStatus='completed';image.skins.fixedReview={retryable:true,coverageComplete:false,sourceSha256:image.sourceSha256,reviewedCandidates:[],pendingCandidates:[]};
+ const saved=await recordRemoteRecognitionProgressBatch(store,[partial],options);assert.deepEqual(saved.recorded,[p.entry.row.id]);
+ const resumedPlan=await registerRemoteRecognitionBatch(store,[p],options),a=resumedPlan.assigned[0];assert(a.resumeReference);assert.notEqual(a.claim.assignmentId,partial.claim.assignmentId);
+ for(const o of p.originals)await store.putBlob(o.bytes);
+ const reader=make();clients.push(reader.transport.client);let resumeCalls=0;
+ const resumed=await executeRemoteRecognition(a,{executionRelease:options.executionRelease,executionPolicy:options.executionPolicy,readBlob:h=>reader.store.getBlob(h),putBlob:b=>reader.store.putBlob(b),recognize:async(images,args)=>{resumeCalls++;assert.deepEqual(args.resumeReport,partial.envelope.report);assert.equal(args.maxSeconds,900);return p.report;}});
+ assert.equal(resumeCalls,1);assert.equal(resumed.status,'completed');
+ const envelope=JSON.parse(await store.getBlob(resumed.result.hash,{fresh:true}));
+ const resumedAdmission=await adoptRemoteRecognitionBatch(store,[{...p,...a,envelope}],options);assert.deepEqual(resumedAdmission.checkpointed,[p.entry.row.id]);
+ const restored=await readRecognitionCheckpoint(reader.store,(await reader.store.read()).data.metadata.hourly.candidates[p.entry.row.id].prepared,context);validateCheckpointImages(restored,p.originals);assert.deepEqual(restored.adopted,p.report);
+ summary={staleClaimsRejected:2,checkpointedInOneCommit:2,repeatedAdmissions:0,freshStoreVerified:2,generationAfterCleanupMonotonic:true,changedSourceSkipped:true,otherSourceStillCheckpointed:true,outboxEmpty:true,sourceEvidenceRun:'51237588084',modelEvidenceReplayed:true,notNewPackageModelQualification:true,partialProgressSaved:true,replacementWorkerLoadedOriginalProgress:true,completedAfterResume:true,simulatedModelCalls:resumeCalls};status='completed';
 }catch(error){failure=String(error.message).slice(0,300);process.exitCode=1;}
 finally{for(const c of clients)c.destroy();const report={status,failure,prefix,summary,usage:first.transport.usage,productionWrites:0,sourceCalls:0,modelCalls:0,paidRequests:0,discordCalls:0,limitations:['Isolated R2 state with synthetic source records and previously qualified model outputs; no live source, valuation, notifications or publishing.','Caller integration, real execution package qualification and guarded promotion remain required.']};await fs.writeFile('probe-private/coordinator-checkpoint-proof.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));}

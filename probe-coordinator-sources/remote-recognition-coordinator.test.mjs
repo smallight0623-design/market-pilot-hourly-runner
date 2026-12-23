@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {digest} from '../cloud-state/storage.mjs';import {operational} from './policy.mjs';
-import {registerRemoteRecognitionBatch,adoptRemoteRecognitionBatch} from './remote-recognition-coordinator.mjs';import {readRecognitionCheckpoint,validateCheckpointImages} from './recognition-checkpoint.mjs';
+import {registerRemoteRecognitionBatch,adoptRemoteRecognitionBatch,recordRemoteRecognitionProgressBatch} from './remote-recognition-coordinator.mjs';import {readRecognitionCheckpoint,validateCheckpointImages} from './recognition-checkpoint.mjs';
+import {executeRemoteRecognition} from './remote-recognition-worker.mjs';
 const now=Date.parse('2026-12-23T06:00:00Z');
 function fixture(){
  const state={metadata:{}},op=operational(state),blobs=new Map(),calls={put:0,transact:0};op.publisherReleaseHash='a'.repeat(64);op.lease={runId:'coordinator',workRole:'analyze',expiresAt:new Date(now+1800000).toISOString()};
@@ -21,3 +22,47 @@ test('paused admission creates no tasks or state changes and collector lease can
 test('uncertain commit may leave a readable checkpoint but never changes card state or permits duplicate adoption',async()=>{const f=fixture(),results=await registered(f),transact=f.store.transact;f.store.transact=async fn=>{await transact(fn);throw Error('commit_uncertain_stop');};await assert.rejects(adoptRemoteRecognitionBatch(f.store,results,f.options),/commit_uncertain_stop/);f.store.transact=transact;const c=f.state.metadata.hourly.candidates['123'];assert.equal(c.status,'ready');assert.equal(c.prepared.needsAnalysis,true);const saved=await readRecognitionCheckpoint(f.store,c.prepared,f.options.context,{now});validateCheckpointImages(saved,f.proposals[0].originals,{expectedFixedAssets:f.options.fixedAssets});assert.deepEqual((await adoptRemoteRecognitionBatch(f.store,results,f.options)).checkpointed,[]);assert.deepEqual(f.state.metadata.hourly.outbox,{});});
 
 test('completed assignments never recycle their fencing identity even when clock and source stay identical',async()=>{const f=fixture(),first=await registered(f);await adoptRemoteRecognitionBatch(f.store,first,f.options);const next=await registered(f);assert(next[0].claim.generation>first[1].claim.generation);assert.notEqual(next[0].claim.assignmentId,first[0].claim.assignmentId);assert.deepEqual((await adoptRemoteRecognitionBatch(f.store,first,f.options)).checkpointed,[]);assert.equal(f.state.metadata.hourly.remoteRecognitionAssignments['123'].claim.assignmentId,next[0].claim.assignmentId);});
+
+function partial(r){
+ const copy=structuredClone(r);copy.originals=r.originals.map(i=>({...i,bytes:Buffer.from(i.bytes)}));copy.envelope.report.complete=false;copy.envelope.report.images[0].status='partial';
+ const skins=copy.envelope.report.images[0].skins;skins.primaryStatus='completed';skins.fixedReview={retryable:true,coverageComplete:false,sourceSha256:copy.task.images[0].sha256,reviewedCandidates:[],pendingCandidates:[]};
+ return copy;
+}
+test('partial work survives an expired assignment and resumes on a different worker without ordinary checkpoint or publication',async()=>{
+ const f=fixture(),results=await registered(f),progress=partial(results[0]);
+ const saved=await recordRemoteRecognitionProgressBatch(f.store,[progress],f.options);assert.deepEqual(saved.recorded,['123']);
+ const candidate=f.state.metadata.hourly.candidates['123'];assert.equal(candidate.status,'ready');assert.equal(candidate.prepared.recognitionCheckpoint,undefined);assert.deepEqual(f.state.metadata.hourly.outbox,{});
+ const later=now+26*60000;f.state.metadata.hourly.lease.expiresAt=new Date(later+30*60000).toISOString();
+ const next=await registerRemoteRecognitionBatch(f.store,f.proposals,{...f.options,clock:()=>later}),assignment=next.assigned.find(a=>a.id==='123');assert(assignment.resumeReference);assert.notEqual(assignment.claim.assignmentId,results[0].claim.assignmentId);
+ for(const p of f.proposals)for(const o of p.originals)f.blobs.set(digest(o.bytes),o.bytes);
+ let calls=0;const result=await executeRemoteRecognition(assignment,{executionRelease:f.options.executionRelease,executionPolicy:f.options.executionPolicy,clock:()=>later,readBlob:h=>f.store.getBlob(h),putBlob:b=>f.store.putBlob(b),recognize:async(images,options)=>{calls++;assert.deepEqual(options.resumeReport,progress.envelope.report);assert.equal(options.maxSeconds,900);return results[0].envelope.report;}});
+ assert.equal(calls,1);assert.equal(result.status,'completed');
+ const envelope=JSON.parse(await f.store.getBlob(result.result.hash));
+ const accepted=await adoptRemoteRecognitionBatch(f.store,[{...results[0],...assignment,envelope}],{...f.options,clock:()=>later});assert.deepEqual(accepted.checkpointed,['123']);assert.deepEqual(f.state.metadata.hourly.outbox,{});
+});
+test('late partial results cannot overwrite a newer assignment or a completed checkpoint',async()=>{
+ const f=fixture(),old=await registered(f),current=await registered(f);
+ assert.deepEqual((await recordRemoteRecognitionProgressBatch(f.store,[partial(old[0])],f.options)).recorded,[]);
+ assert.equal(f.state.metadata.hourly.remoteRecognitionAssignments['123'].progressRef,undefined);
+ await adoptRemoteRecognitionBatch(f.store,current,f.options);const ref=structuredClone(f.state.metadata.hourly.candidates['123'].prepared.recognitionCheckpoint);
+ assert.deepEqual((await recordRemoteRecognitionProgressBatch(f.store,[partial(current[0])],f.options)).recorded,[]);
+ assert.deepEqual(f.state.metadata.hourly.candidates['123'].prepared.recognitionCheckpoint,ref);
+});
+test('changed source or configuration never inherits progress from an older task',async()=>{
+ for(const change of ['source','context']){
+  const f=fixture(),results=await registered(f);await recordRemoteRecognitionProgressBatch(f.store,[partial(results[0])],f.options);
+  if(change==='source'){f.proposals[0].entry.row.askingPrice++;f.state.metadata.hourly.candidates['123'].prepared.row.askingPrice++;}else f.options.context={...f.options.context,config:{revision:181}};
+  const next=await registerRemoteRecognitionBatch(f.store,f.proposals,f.options);assert.equal(next.assigned.find(a=>a.id==='123').resumeReference,undefined);
+ }
+});
+test('progress checks original bytes, proof geometry, asset identity and unknown delivery before any reference admission',async()=>{
+ for(const corrupt of [r=>r.originals[0].bytes=Buffer.from('wrong'),r=>r.envelope.report.images[0].skins.fixedReview.sourceSha256='0'.repeat(64),r=>r.envelope.report.referenceAssetManifestHash='0'.repeat(64)]){
+  const f=fixture(),r=partial((await registered(f))[0]),before=f.calls.transact;corrupt(r);await assert.rejects(recordRemoteRecognitionProgressBatch(f.store,[r],f.options));assert.equal(f.calls.transact,before);assert.equal(f.state.metadata.hourly.remoteRecognitionAssignments['123'].progressRef,undefined);
+ }
+ const f=fixture(),r=partial((await registered(f))[0]);f.state.metadata.hourly.outbox.hold={id:'123',status:'unknown'};
+ const saved=await recordRemoteRecognitionProgressBatch(f.store,[r],f.options);assert.deepEqual(saved.recorded,[]);assert.equal(saved.skipped[0].reason,'unresolved_delivery_intent');assert.equal(f.state.metadata.hourly.outbox.hold.status,'unknown');
+});
+test('uncertain progress blob storage or lost lease never admits an unconfirmed reference',async()=>{
+ const f=fixture(),r=partial((await registered(f))[0]),before=f.calls.transact;f.store.putBlob=async()=>{throw Error('immutable_write_uncertain');};await assert.rejects(recordRemoteRecognitionProgressBatch(f.store,[r],f.options),/immutable_write_uncertain/);assert.equal(f.calls.transact,before);
+ const g=fixture(),s=partial((await registered(g))[0]),put=g.store.putBlob;g.store.putBlob=async b=>{const ref=await put(b);g.state.metadata.hourly.lease.runId='new-owner';return ref;};await assert.rejects(recordRemoteRecognitionProgressBatch(g.store,[s],g.options));assert.equal(g.state.metadata.hourly.remoteRecognitionAssignments['123'].progressRef,undefined);
+});

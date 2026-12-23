@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import {canonical,digest} from '../cloud-state/storage.mjs';
 import {assertRun} from './policy.mjs';
-import {createRemoteRecognitionTask,assignRemoteRecognition,acceptRemoteRecognition,recognitionSourceBinding} from './remote-recognition-contract.mjs';
+import {createRemoteRecognitionTask,assignRemoteRecognition,acceptRemoteRecognition,recognitionSourceBinding,validateRemoteResultBinding} from './remote-recognition-contract.mjs';
+import {validateRemoteWorkerReport} from './remote-recognition-worker.mjs';
 const encode=v=>Buffer.from(JSON.stringify(canonical(v))),maxBytes=5*1024*1024;
 function execution(op,context,executionRelease,runId){assert.equal(op.lease?.runId,runId,'remote_analysis_coordinator_required');assert.equal(op.lease?.workRole,'analyze','remote_analysis_coordinator_required');assert.equal(op.publisherReleaseHash,context.release,'remote_coordinator_release_changed');assert.equal(executionRelease,context.release,'remote_coordinator_package_mismatch');}
 function eligible(op,id,entry,context,now){
@@ -27,10 +28,36 @@ export async function registerRemoteRecognitionBatch(store,proposals,{runId,cont
   for(const p of staged){const id=p.entry.row.id,reason=eligible(op,id,p.entry,context,now);if(reason){skipped.push({id,reason});continue;}
    if(!live[id]&&Object.keys(live).length>=80){skipped.push({id,reason:'assignment_capacity'});continue;}
    generation++;assert(Number.isSafeInteger(generation),'remote_generation_overflow');const claim=assignRemoteRecognition(p.task,{batchId,owner,generation,expiresAt:new Date(now+25*60000).toISOString(),now});
-   live[id]={taskId:p.task.taskId,sourceBinding:p.task.sourceBinding,contextHash:digest(context),taskRef:p.taskRef,claim};assigned.push({id,task:p.task,claim,taskRef:p.taskRef});
+   const previous=old[id],progress=previous?.taskId===p.task.taskId&&previous.contextHash===digest(context)?previous.progressRef:null;
+   live[id]={taskId:p.task.taskId,sourceBinding:p.task.sourceBinding,contextHash:digest(context),taskRef:p.taskRef,claim,...(progress?{progressRef:progress}:{})};assigned.push({id,task:p.task,claim,taskRef:p.taskRef,...(progress?{resumeReference:progress}:{})});
   }
   op.remoteRecognitionAssignments=live;op.remoteRecognitionSequence=generation;return{assigned,skipped};
  });return receipt.result;
+}
+// Incomplete evidence is retained for a later worker, never as an ordinary
+// analysis checkpoint. Only the original coordinator can attach this reference.
+export async function recordRemoteRecognitionProgressBatch(store,results,{runId,context,executionRelease,bank,fixedAssets,executionPolicy,clock=Date.now}={}){
+ assert(Array.isArray(results)&&results.length>0&&results.length<=40,'remote_batch_limit');assert.equal(new Set(results.map(r=>r.entry.row.id)).size,results.length,'remote_batch_duplicate');assert.equal(executionRelease,context.release,'remote_coordinator_package_mismatch');
+ const staged=[];
+ for(const r of results){
+  validateRemoteResultBinding(r.task,r.claim,r.envelope,{entry:r.entry,context,hydrated:r.hydrated,executionRelease,bank,fixedAssets,executionPolicy,originals:r.originals,now:clock()});
+  assert.equal(r.envelope.report?.complete,false,'remote_progress_not_partial');
+  validateRemoteWorkerReport(r.envelope.report,r.task,r.originals);
+  const bytes=encode(r.envelope);assert(bytes.length<=maxBytes,'remote_checkpoint_too_large');
+  const ref=await store.putBlob(bytes);assert.equal(ref.hash,digest(bytes));assert.equal(ref.bytes,bytes.length);staged.push({...r,ref:{hash:ref.hash,bytes:ref.bytes}});
+ }
+ const now=clock();return (await store.transact(state=>{
+  const op=assertRun(state,runId,now);execution(op,context,executionRelease,runId);const recorded=[],skipped=[];
+  for(const r of staged){
+   const id=r.entry.row.id,a=op.remoteRecognitionAssignments?.[id];let reason=null;
+   if(!a||a.taskId!==r.task.taskId||a.claim.assignmentId!==r.claim.assignmentId||a.contextHash!==digest(context))reason='stale_assignment';
+   else if(Date.parse(a.claim.expiresAt)<=now)reason='assignment_expired';
+   else reason=eligible(op,id,r.entry,context,now);
+   if(reason){skipped.push({id,reason});continue;}
+   a.progressRef=r.ref;recorded.push(id);
+  }
+  return{recorded,skipped};
+ })).result;
 }
 export async function adoptRemoteRecognitionBatch(store,results,{runId,context,executionRelease,bank,fixedAssets,executionPolicy,clock=Date.now}={}){
  assert(Array.isArray(results)&&results.length>0&&results.length<=40,'remote_batch_limit');assert.equal(new Set(results.map(r=>r.entry.row.id)).size,results.length,'remote_batch_duplicate');assert.equal(executionRelease,context.release,'remote_coordinator_package_mismatch');

@@ -33,7 +33,7 @@ export function assignRemoteRecognition(task,{batchId,owner,generation,expiresAt
  const expiry=Date.parse(expiresAt);assert(Number.isFinite(expiry)&&expiry>now&&expiry-now<=30*60000,'remote_assignment_expiry');
  const value={version:1,taskId:task.taskId,batchId,owner,generation,expiresAt};return {...value,assignmentId:digest(value)};
 }
-export function acceptRemoteRecognition(task,claim,envelope,{entry,context,hydrated,executionRelease,bank,fixedAssets,executionPolicy,originals,now=Date.now()}={}){
+export function validateRemoteResultBinding(task,claim,envelope,{entry,context,hydrated,executionRelease,bank,fixedAssets,executionPolicy,originals,now=Date.now()}={}){
  validateTask(task);
  const current=createRemoteRecognitionTask(entry,context,hydrated,{executionRelease,bank,fixedAssets,executionPolicy,now});assert.equal(task.taskId,current.taskId,'remote_task_stale');
  const {assignmentId,...body}=claim;assert.equal(assignmentId,digest(body),'remote_assignment_checksum');assert.equal(claim.taskId,task.taskId,'remote_assignment_task');assert(Date.parse(claim.expiresAt)>now,'remote_assignment_expired');
@@ -41,10 +41,15 @@ export function acceptRemoteRecognition(task,claim,envelope,{entry,context,hydra
  assert.equal(envelope?.version,1);assert.equal(envelope.taskId,task.taskId,'remote_result_task');assert.equal(envelope.assignmentId,assignmentId,'remote_result_fenced');
  assert.equal(envelope.executionRelease,task.executionRelease,'remote_result_release');assert.equal(envelope.executionPolicy,task.executionPolicy,'remote_result_policy');
  assert(Array.isArray(originals)&&originals.length===task.images.length&&originals.every((i,n)=>Buffer.isBuffer(i.bytes)&&i.bytes.length<=12*1024*1024&&digest(i.bytes)===task.images[n].sha256),'remote_original_bytes');assert.equal(originals.reduce((n,i)=>n+i.bytes.length,0),task.totalBytes,'remote_original_size');
+ return envelope;
+}
+export function acceptRemoteRecognition(task,claim,envelope,options={}){
+ validateRemoteResultBinding(task,claim,envelope,options);
+ const {originals}=options;
  const report=envelope.report;assert(report?.complete===true&&report.timedOut===false&&report.images?.length===originals.length&&!pendingFixedReview(report)&&report.images.every(i=>i.status==='completed'&&i.skins?.fixedReview?.coverageComplete===true),'remote_result_incomplete');
  validateAdoptedReport(report,originals,task.bank,task.fixedAssets);
  const checked=clean(report);assert(Buffer.byteLength(JSON.stringify(checked))<=5*1024*1024,'remote_result_size');
  // This is evidence only; original coordinator must still hold its write lease
  // and use normal checkpoint/pricing/notification/dedup/publication admission.
- return {taskId:task.taskId,assignmentId,reportHash:digest(checked),report:checked};
+ return {taskId:task.taskId,assignmentId:claim.assignmentId,reportHash:digest(checked),report:checked};
 }

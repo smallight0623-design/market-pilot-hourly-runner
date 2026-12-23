@@ -18,6 +18,7 @@ function checkReport(report,task,originals){
  if(report.complete===true)assert(report.timedOut===false&&report.images.every(r=>r.status==='completed'&&r.skins?.fixedReview?.coverageComplete===true)&&!pendingFixedReview(report),'remote_worker_false_completion');
  return report;
 }
+export {checkReport as validateRemoteWorkerReport};
 export async function executeRemoteRecognition({task,claim,resumeReference=null},{executionRelease,executionPolicy,readBlob,putBlob,recognize=runAdoptedRecognition,python='python3',clock=Date.now,beforeStart=()=>true}={}){
  validateRemoteAssignment(task,claim,{executionRelease,now:clock()});
  assert.equal(task.executionPolicy,executionPolicy,'remote_worker_policy');
