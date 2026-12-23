@@ -1,10 +1,10 @@
-name: Qualify account recognition pool integration
+name: Qualify distributed account pipeline
 on:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: isolated-pool-integration-qualification
+  group: isolated-pipeline-qualification
   cancel-in-progress: false
 jobs:
   regression:
@@ -18,9 +18,9 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Materialize only the exact candidate package
         run: |
-          node materialize-pool-integration.mjs
-          APPROVED_PACKAGE_SHA=$(python -c "import json;print(json.load(open('pool-integration-plan.json'))['after'])") node bootstrap.mjs
-          python extract-pool-integration.py
+          node materialize-pipeline.mjs
+          APPROVED_PACKAGE_SHA=$(python -c "import json;print(json.load(open('pipeline-plan.json'))['after'])") node bootstrap.mjs
+          python extract-pipeline.py
         env:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
@@ -35,8 +35,8 @@ jobs:
         working-directory: app
         run: |
           mkdir -p ../probe-private
-          node --test --test-concurrency=2 cloud-state/*.test.mjs hourly/*.test.mjs scrapling/*.test.mjs scrappey/*.test.mjs gifts/*.test.mjs alerts/*.test.mjs favorites/*.test.mjs resource-library/*.test.mjs facebook/*.test.mjs recognition/fixed-proof.test.mjs > ../probe-private/pool-integration-tests.log 2>&1 || { grep -A 32 -B 3 'not ok' ../probe-private/pool-integration-tests.log; tail -12 ../probe-private/pool-integration-tests.log; exit 1; }
-          tail -8 ../probe-private/pool-integration-tests.log
+          node --test --test-concurrency=2 cloud-state/*.test.mjs hourly/*.test.mjs scrapling/*.test.mjs scrappey/*.test.mjs gifts/*.test.mjs alerts/*.test.mjs favorites/*.test.mjs resource-library/*.test.mjs facebook/*.test.mjs recognition/fixed-proof.test.mjs > ../probe-private/pipeline-tests.log 2>&1 || { grep -A 32 -B 3 'not ok' ../probe-private/pipeline-tests.log; tail -12 ../probe-private/pipeline-tests.log; exit 1; }
+          tail -8 ../probe-private/pipeline-tests.log
       - name: Verify workflow guards and worker broker capability
         run: |
           node --check production-recognition-broker.mjs
@@ -45,6 +45,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pool-integration-regression
-          path: probe-private/pool-integration-tests.log
+          name: pipeline-regression
+          path: probe-private/pipeline-tests.log
           retention-days: 7
+
