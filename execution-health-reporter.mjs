@@ -19,7 +19,8 @@ try{
  while(Date.now()<deadline){
   try{
    const jobs=(await get('/actions/runs/'+run.id+'/jobs?per_page=100')).jobs;
-   for(const [platform,name]of targets){if(!expectedPlatforms(run.display_title,split).includes(platform)){done.add(platform);continue;}if(done.has(platform))continue;const job=jobs.find(j=>j.name===name);if(platform==='gifts'&&!job){done.add(platform);continue;}const next=observation(run,job,platform);await saveHealth(io,prefix+(probe?'probe-':'')+platform+'.json',next);if(next.phase==='completed')done.add(platform);}
+   const halfHourAnalysis=!env.HEALTH_TARGET_RUN_ID?env.ACCOUNT_ANALYSIS_CADENCE==='30':jobs.some(job=>job.name==='hourly'&&job.conclusion!=='skipped');
+   for(const [platform,name]of targets){if(!expectedPlatforms(run.display_title,split,halfHourAnalysis).includes(platform)){done.add(platform);continue;}if(done.has(platform))continue;const job=jobs.find(j=>j.name===name);if(platform==='gifts'&&!job){done.add(platform);continue;}const next=observation(run,job,platform);await saveHealth(io,prefix+(probe?'probe-':'')+platform+'.json',next);if(next.phase==='completed')done.add(platform);}
    failures=0;if(done.size===targets.length){console.log(JSON.stringify({event:'execution_health_finished',platforms:[...done]}));break;}
   }catch{failures++;console.log(JSON.stringify({event:'execution_health_retry',attempt:failures}));if(failures>=5)throw Error('health_unavailable');}
   await new Promise(resolve=>setTimeout(resolve,60000));

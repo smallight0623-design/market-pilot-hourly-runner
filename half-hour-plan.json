@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "before": "6806754f46d7f7149dcdd162ebab1d9b707dafa21bda1fc9793920b5cc51f0a0",
+  "after": "6fceb56301bc5b4e1ae82844ca481ff6ab27e39e628c6f11b85496fe6a86f240",
+  "delta": "3b3a6886fb23f53421523466466a655e24c96b50c15d1171228a2bafe384a226",
+  "allowedChanges": [
+    "hourly/execution.mjs",
+    "hourly/execution.test.mjs",
+    "hourly/half-hour-analysis.test.mjs",
+    "hourly/main.mjs",
+    "hourly/policy.mjs",
+    "hourly/remote-recognition-pool.mjs",
+    "hourly/remote-recognition-pool.test.mjs",
+    "hourly/remote-recognition-worker.mjs",
+    "hourly/remote-recognition-worker.test.mjs",
+    "hourly/runner.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "executionPolicy": "complete-selected-auxiliary-v1",
+  "formalIntegrationImplemented": true,
+  "formalDeployed": false
+}

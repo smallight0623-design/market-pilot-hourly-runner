@@ -44,7 +44,7 @@ try{
   assert(await current(),'remote_claim_not_current');
   // The model process sees only its own two immutable tasks and allowed blobs.
   const allowed=new Set(assignments.flatMap(a=>[...a.task.images.map(i=>i.sha256),...(a.resumeReference?[a.resumeReference.hash]:[])])),saved=new Map();
-  await fs.writeFile('worker-plan.json',JSON.stringify({release:plan.release,executionPolicy:plan.executionPolicy,assignments}));
+  await fs.writeFile('worker-plan.json',JSON.stringify({release:plan.release,executionPolicy:plan.executionPolicy,recognitionEndsAt:plan.recognitionEndsAt,assignments}));
   const limit=Math.min(8*1024**3,Math.floor(os.totalmem()/2));memory=trackOwnedMemory({limitBytes:limit,rssLimitBytes:limit});
   const childEnv=Object.fromEntries(['PATH','HOME','LANG','SystemRoot','SYSTEMROOT','WINDIR','TEMP','TMP','RECOGNITION_PYTHON'].filter(k=>env[k]).map(k=>[k,env[k]]));
   const child=fork('./production-recognition-worker.mjs',[],{env:childEnv,stdio:['ignore','inherit','inherit','ipc']});
