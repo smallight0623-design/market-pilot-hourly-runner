@@ -1,0 +1,10 @@
+{
+  "coreCommit": "f9cdda8",
+  "files": {
+    "remote-recognition-contract.mjs": "4ce429f2fd8bb33db618d416d4b756cc4efe2c32425e7351591f306859ca7c72",
+    "remote-recognition-contract.test.mjs": "84d05ab3f11341761a77a28beecf987cfc7b3c6b75d7d86fe48327db1f5c2e45",
+    "remote-recognition-worker.mjs": "e916046384b0b30a6a4fb93408bdff70e0de2ab9065aa39f36f6f2e471931a95",
+    "remote-recognition-worker.test.mjs": "54498a008d9de2dceecff1ce713fc693ed9647cf1ab40ce942a9b3e735e7805a"
+  },
+  "version": 1
+}
