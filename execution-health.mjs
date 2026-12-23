@@ -26,4 +26,4 @@ export async function saveHealth(io,key,next){
  throw Error('health_publish_conflict');
 }
 
-export const expectedPlatforms=(title,split=false)=>{const half=/^hourly \/ \d{4}-\d\d-\d\dT\d\d:30:00\.000Z \/ /.test(title??'');return split?(half?['8591-collection']:['8591','8591-collection','facebook','gifts']):(half?['8591']:['8591','facebook','gifts']);};
+export const expectedPlatforms=(title,split=false,halfHourAnalysis=false)=>{const half=/^hourly \/ \d{4}-\d\d-\d\dT\d\d:30:00\.000Z \/ /.test(title??'');return split?(half?(halfHourAnalysis?['8591','8591-collection']:['8591-collection']):['8591','8591-collection','facebook','gifts']):(half?['8591']:['8591','facebook','gifts']);};

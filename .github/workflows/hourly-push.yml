@@ -128,7 +128,7 @@ jobs:
           DISCORD_APPLICATION_ID: ${{ secrets.DISCORD_APPLICATION_ID }}
           DISCORD_ROUTING_KEY: ${{ secrets.DISCORD_ROUTING_KEY }}
   hourly:
-    if: ${{ (vars.PAID_8591_ENABLED == 'true' || vars.FREE_8591_PUBLISH_ENABLED == 'true') && contains(inputs.scheduled_for, ':00:00.000Z') }}
+    if: ${{ (vars.PAID_8591_ENABLED == 'true' || vars.FREE_8591_PUBLISH_ENABLED == 'true') && (contains(inputs.scheduled_for, ':00:00.000Z') || (vars.ACCOUNT_ANALYSIS_CADENCE == '30' && contains(inputs.scheduled_for, ':30:00.000Z'))) }}
     permissions:
       contents: read
       actions: write
@@ -136,7 +136,7 @@ jobs:
       group: market-pilot-single-cloud-publisher
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 58
+    timeout-minutes: ${{ vars.ACCOUNT_ANALYSIS_CADENCE == '30' && 28 || 58 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -272,6 +272,7 @@ jobs:
           exit "$result"
         env:
           ACCOUNT_WORK_ROLE: analyze
+          ACCOUNT_ANALYSIS_CADENCE: ${{ vars.ACCOUNT_ANALYSIS_CADENCE }}
           REMOTE_RECOGNITION_HOSTS: ${{ vars.REMOTE_RECOGNITION_HOSTS }}
           REMOTE_PUBLICATION_HOSTS: ${{ vars.REMOTE_PUBLICATION_HOSTS }}
           REMOTE_RECOGNITION_TOKEN: ${{ vars.REMOTE_RECOGNITION_HOSTS != '' && github.token || '' }}
@@ -497,6 +498,7 @@ jobs:
         run: node execution-health-reporter.mjs
         env:
           ACCOUNT_PIPELINE_SPLIT: v1
+          ACCOUNT_ANALYSIS_CADENCE: ${{ vars.ACCOUNT_ANALYSIS_CADENCE }}
           GITHUB_TOKEN: ${{ github.token }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}

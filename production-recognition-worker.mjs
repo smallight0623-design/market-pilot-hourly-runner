@@ -16,7 +16,7 @@ function beforeStart(){
 }
 const startedAt=new Date().toISOString();
 try{
-  const outcomes=await runRemoteRecognitionPair(plan.assignments,{executionRelease:plan.release,executionPolicy:plan.executionPolicy,readBlob:io.readBlob,putBlob:io.putBlob,python:process.env.RECOGNITION_PYTHON,beforeStart});
+  const outcomes=await runRemoteRecognitionPair(plan.assignments,{executionRelease:plan.release,executionPolicy:plan.executionPolicy,recognitionEndsAt:plan.recognitionEndsAt,readBlob:io.readBlob,putBlob:io.putBlob,python:process.env.RECOGNITION_PYTHON,beforeStart});
   const results=outcomes.filter(o=>o.status==='fulfilled').map(o=>o.value);
   await fs.writeFile('worker-results.json',JSON.stringify({startedAt,finishedAt:new Date().toISOString(),results}));
 }finally{io.close();process.disconnect();}
