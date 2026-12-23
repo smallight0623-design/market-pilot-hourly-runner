@@ -1,115 +1,46 @@
-name: Qualify fixed references and bounded local review
+name: Real product account recognition pool shadow
 on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: write
+concurrency:
+  group: isolated-real-pool-shadow
+  cancel-in-progress: false
 jobs:
-  verify:
+  shadow:
+    if: github.ref == 'refs/heads/test/dec24-half-hour'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Download verified candidate
-        run: node bootstrap.mjs
+      - name: Download the qualified candidate release
+        run: |
+          node bootstrap.mjs
+          python extract-roundtrip-package.py
         env:
-          APPROVED_PACKAGE_SHA: 48fa92f1ba6d0d2c7fc17c78191b96b184e71a49c301a672fb554a253cae056f
+          APPROVED_PACKAGE_SHA: 6fceb56301bc5b4e1ae82844ca481ff6ab27e39e628c6f11b85496fe6a86f240
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - name: Verify and extract immutable application
-        run: |
-          python - <<'PY'
-          import zipfile,pathlib,json,hashlib
-          with zipfile.ZipFile('hourly-package.zip') as z:
-              assert sum(i.file_size for i in z.infolist())<=192*1024*1024
-              for i in z.infolist():
-                  p=pathlib.PurePosixPath(i.filename)
-                  assert not p.is_absolute() and '..' not in p.parts and ':' not in i.filename and chr(92) not in i.filename
-                  assert p.name!='.env' and 'node_modules' not in p.parts
-                  assert (i.external_attr>>16)&0o170000!=0o120000
-              m=json.loads(z.read('recognition-release-manifest.json'))
-              for name,sha in m['files'].items():
-                  assert hashlib.sha256(z.read(name)).hexdigest()==sha,name
-              z.extractall('app')
-          PY
-      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
-      - name: Test actual Linux candidate without source, AI or Discord calls
-        working-directory: app
-        run: |
-          node --test --test-concurrency=2 sale-context.test.mjs purchase-contact.test.mjs cloud-trial/stage1.test.mjs cloud-state/commit-gate.test.mjs cloud-state/write-queue.test.mjs cloud-state/snapshot-segments.test.mjs alerts/*.test.mjs hourly/*.test.mjs gifts/*.test.mjs scrappey/*.test.mjs favorites/transport.test.mjs recognition/*.test.mjs > "$RUNNER_TEMP/facebook-health-tests.log" 2>&1 || { grep -A30 -B20 'not ok' "$RUNNER_TEMP/facebook-health-tests.log"; tail -10 "$RUNNER_TEMP/facebook-health-tests.log"; exit 1; }
-          tail -10 "$RUNNER_TEMP/facebook-health-tests.log"
-          node --check hourly/live.mjs
-          node --check hourly/main.mjs
-
-
-
-      - name: Verify real cross-thread HEAD contention and unchanged live worker bounds
-        run: node verify-state-commit-contention.mjs
-      - uses: actions/setup-python@v5
+      - name: Issue actual saved-product recognition tasks under isolated coordinator lease
+        run: node --max-old-space-size=4096 half-hour-recognition-shadow.mjs
+        env:
+          APPROVED_PACKAGE_SHA: 6fceb56301bc5b4e1ae82844ca481ff6ab27e39e628c6f11b85496fe6a86f240
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          SELECTIVE_LOCAL_ANALYSIS: ${{ vars.SELECTIVE_LOCAL_ANALYSIS }}
+          AI_MODEL_ROUTING: ${{ vars.AI_MODEL_ROUTING }}
+          LOCAL_CURRENCY_AUTHORITY: v1
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: app/recognition/requirements-linux.txt
-      - name: Install exact production CPU runtime
-        run: |
-          python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu > "$RUNNER_TEMP/fixed-torch-install.log" 2>&1
-          python -m pip install -r app/recognition/requirements-linux.txt 'psutil==7.2.2' > "$RUNNER_TEMP/fixed-runtime-install.log" 2>&1
-      - name: Require verified local model assets within original caps
-        run: node bootstrap-recognition.mjs
-        env:
-          RECOGNITION_ASSETS_REQUIRED: '1'
-          APPROVED_PACKAGE_SHA: 48fa92f1ba6d0d2c7fc17c78191b96b184e71a49c301a672fb554a253cae056f
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - name: Verify legacy and optional recognition contracts
-        working-directory: app
-        run: |
-          python -m unittest discover -s recognition/skin-core -p 'test_*.py' > "$RUNNER_TEMP/fixed-python-unit.log" 2>&1 || { tail -60 "$RUNNER_TEMP/fixed-python-unit.log"; exit 1; }
-          tail -8 "$RUNNER_TEMP/fixed-python-unit.log"
-          node recognition/check_bridge.mjs > "$RUNNER_TEMP/fixed-bridge.log" 2>&1 || { tail -40 "$RUNNER_TEMP/fixed-bridge.log"; exit 1; }
-          tail -3 "$RUNNER_TEMP/fixed-bridge.log"
-        env:
-          YOLO_AUTOINSTALL: 'false'
-          OMP_NUM_THREADS: '2'
-          HF_HUB_OFFLINE: '1'
-          TRANSFORMERS_OFFLINE: '1'
-      - name: Install exact qualified immutable reference bank
-        run: node prepare-qualified-bank.mjs
-        env:
-          APPROVED_PACKAGE_SHA: 48fa92f1ba6d0d2c7fc17c78191b96b184e71a49c301a672fb554a253cae056f
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - name: Test fixed boxes and thirty-two heldout negatives offline
-        working-directory: app
-        run: |
-          python recognition/fixed_review_acceptance.py --phase gates --output "$RUNNER_TEMP/fixed-gates.json" > "$RUNNER_TEMP/fixed-gates.log" 2>&1 || { tail -50 "$RUNNER_TEMP/fixed-gates.log"; exit 1; }
-          tail -1 "$RUNNER_TEMP/fixed-gates.log"
-        env:
-          YOLO_AUTOINSTALL: 'false'
-          OMP_NUM_THREADS: '2'
-          HF_HUB_OFFLINE: '1'
-          TRANSFORMERS_OFFLINE: '1'
-      - name: Preserve existing full-image results and validate adoption proofs
-        working-directory: app
-        run: |
-          python recognition/fixed_review_acceptance.py --phase pipeline --output "$RUNNER_TEMP/fixed-pipeline.json" > "$RUNNER_TEMP/fixed-pipeline.log" 2>&1 || { tail -60 "$RUNNER_TEMP/fixed-pipeline.log"; exit 1; }
-          tail -6 "$RUNNER_TEMP/fixed-pipeline.log"
-          node recognition/verify_fixed_acceptance.mjs "$RUNNER_TEMP/fixed-pipeline.json" "$RUNNER_TEMP/fixed-gates.json"
-        env:
-          YOLO_AUTOINSTALL: 'false'
-          OMP_NUM_THREADS: '2'
-          HF_HUB_OFFLINE: '1'
-          TRANSFORMERS_OFFLINE: '1'
-      - name: Preserve immutable private qualification evidence
-        run: node save-fixed-qualification.mjs "$RUNNER_TEMP/fixed-pipeline.json" "$RUNNER_TEMP/fixed-gates.json"
-        env:
-          APPROVED_PACKAGE_SHA: 48fa92f1ba6d0d2c7fc17c78191b96b184e71a49c301a672fb554a253cae056f
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+          name: half-hour-recognition-proof
+          path: probe-private/half-hour-recognition-proof.json
+          retention-days: 7

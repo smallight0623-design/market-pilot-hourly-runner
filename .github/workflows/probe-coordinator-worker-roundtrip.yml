@@ -1,103 +1,51 @@
-name: Isolated coordinator-issued worker assignment roundtrip
+name: Isolated real-product recognition workers
+run-name: Account recognition ${{ inputs.plan_hash }}
 on:
   workflow_dispatch:
     inputs:
-      hosts:
-        type: choice
-        options: ['2', '5', '10', '20']
-        default: '2'
+      plan_hash:
         required: true
+        type: string
+      release:
+        required: true
+        type: string
+      shadow_parent:
+        required: true
+        type: string
+      matrix:
+        required: true
+        type: string
 permissions:
   contents: read
-  actions: read
 concurrency:
-  group: isolated-coordinator-worker-roundtrip
+  group: account-recognition-${{ inputs.plan_hash }}
   cancel-in-progress: false
 jobs:
-  prepare:
+  recognize:
+    if: ${{ github.ref == 'refs/heads/test/dec24-half-hour' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - uses: actions/download-artifact@v4
-        with:
-          name: auxiliary-completion-comparison
-          run-id: '51218439314'
-          github-token: ${{ github.token }}
-          path: reference
-      - name: Download and verify exact qualified ZIP and task-bound bank
-        run: |
-          node bootstrap.mjs
-          python extract-roundtrip-package.py
-          node download-roundtrip-assets.mjs
-        env:
-          APPROVED_PACKAGE_SHA: a1e3dd38c8b65cf6ebd758245756c4690ba1692226be3c2b8167f9010137351c
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - run: node --test app/hourly/remote-recognition-coordinator.test.mjs app/hourly/remote-recognition-worker.test.mjs app/hourly/remote-recognition-contract.test.mjs app/hourly/recognition-checkpoint.test.mjs worker-blob-capability.test.mjs
-      - name: Original coordinator registers tasks and persists current claims
-        id: plan
-        run: node coordinator-worker-roundtrip.mjs prepare
-        env:
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-          ROUNDTRIP_HOSTS: ${{ inputs.hosts }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: coordinator-plan
-          path: roundtrip-plan/
-          retention-days: 7
-  recognition:
-    needs: prepare
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+      matrix: ${{ fromJSON(inputs.matrix) }}
     steps:
-      - run: echo "PROBE_JOB_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: auxiliary-completion-comparison
-          run-id: '51218439314'
-          github-token: ${{ github.token }}
-          path: reference
-      - uses: actions/download-artifact@v4
-        with:
-          name: coordinator-plan
-          path: roundtrip-plan
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Download unchanged accepted recognition package and exact active bank
+      - name: Require the isolated candidate and parent identity
+        run: node --input-type=module -e "import fs from 'node:fs';import assert from 'node:assert/strict';assert.equal(process.env.RELEASE,JSON.parse(fs.readFileSync('half-hour-plan.json')).after);assert(/^\d+$/.test(process.env.PARENT));"
+        env:
+          RELEASE: ${{ inputs.release }}
+          PARENT: ${{ inputs.shadow_parent }}
+      - name: Download the currently approved release and verify its immutable manifest
         run: |
           node bootstrap.mjs
-          cp hourly-package.zip baseline.zip
-          python - <<'PY'
-          import zipfile,pathlib,json,hashlib
-          with zipfile.ZipFile('hourly-package.zip')as z:
-            assert sum(i.file_size for i in z.infolist())<=192*1024*1024
-            for i in z.infolist():
-              n=pathlib.PurePosixPath(i.filename)
-              assert not n.is_absolute() and '..' not in n.parts and ':' not in i.filename and chr(92) not in i.filename and (i.external_attr>>16)&0o170000!=0o120000
-            m=json.loads(z.read('recognition-release-manifest.json'))
-            for n,h in m['files'].items():assert hashlib.sha256(z.read(n)).hexdigest()==h,n
-            z.extractall('app')
-          PY
-          node download-roundtrip-assets.mjs
+          python extract-roundtrip-package.py
         env:
-          APPROVED_PACKAGE_SHA: a1e3dd38c8b65cf6ebd758245756c4690ba1692226be3c2b8167f9010137351c
+          APPROVED_PACKAGE_SHA: ${{ inputs.release }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
@@ -119,65 +67,22 @@ jobs:
       - run: .recognition-venv/bin/python recognition-runtime-verify.py
         env:
           EXPECTED_PYTHON_VERSION: ${{ steps.python.outputs.version }}
-      - name: Original checkpoint and isolated worker contract checks
-        run: node --test app/hourly/remote-recognition-coordinator.test.mjs app/hourly/remote-recognition-contract.test.mjs app/hourly/remote-recognition-worker.test.mjs app/hourly/recognition-checkpoint.test.mjs worker-blob-capability.test.mjs
-      - name: Execute coordinator-issued pair through immutable broker only
-        run: node --max-old-space-size=1024 coordinator-assigned-broker.mjs '${{ matrix.host }}'
+      - name: Verify fixed recognition assets
+        run: node bootstrap-recognition.mjs
         env:
+          RECOGNITION_ASSETS_REQUIRED: '1'
+          APPROVED_PACKAGE_SHA: ${{ inputs.release }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Recognize the coordinator-assigned pair with immutable blob access
+        run: node --max-old-space-size=1024 half-hour-recognition-broker.mjs
+        env:
+          APPROVED_PACKAGE_SHA: ${{ inputs.release }}
+          REMOTE_PLAN_HASH: ${{ inputs.plan_hash }}
+          REMOTE_HOST: ${{ matrix.host }}
+          REMOTE_SHADOW_PARENT: ${{ inputs.shadow_parent }}
           RECOGNITION_PYTHON: ${{ github.workspace }}/.recognition-venv/bin/python
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: assigned-results-${{ matrix.host }}
-          path: assigned-results/
-          retention-days: 7
-  adopt:
-    needs: [prepare, recognition]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - uses: actions/download-artifact@v4
-        with:
-          name: auxiliary-completion-comparison
-          run-id: '51218439314'
-          github-token: ${{ github.token }}
-          path: reference
-      - uses: actions/download-artifact@v4
-        with:
-          name: coordinator-plan
-          path: roundtrip-plan
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: assigned-results-*
-          merge-multiple: true
-          path: results
-      - name: Download and verify exact qualified ZIP and task-bound bank
-        run: |
-          node bootstrap.mjs
-          python extract-roundtrip-package.py
-          node download-roundtrip-assets.mjs
-        env:
-          APPROVED_PACKAGE_SHA: a1e3dd38c8b65cf6ebd758245756c4690ba1692226be3c2b8167f9010137351c
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - name: Fresh original coordinator validates reports and ordinary checkpoints
-        run: node --max-old-space-size=2048 coordinator-worker-roundtrip.mjs adopt
-        env:
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: coordinator-worker-roundtrip-proof
-          path: roundtrip-proof/
-          retention-days: 7
