@@ -16,15 +16,18 @@ import {trackOwnedMemory} from './probe-owned-memory.mjs';
 
 const env=process.env,host=Number(env.REMOTE_HOST),planHash=env.REMOTE_PLAN_HASH;
 assert.equal(env.GITHUB_REPOSITORY,'smallight0623-design/market-pilot-hourly-runner');
-assert.equal(env.GITHUB_REF,'refs/heads/main');assert.equal(env.GITHUB_RUN_ATTEMPT,'1');
+const shadowParent=env.REMOTE_SHADOW_PARENT;
+if(shadowParent){assert(/^\d+$/.test(shadowParent));assert.equal(env.GITHUB_REF,'refs/heads/test/dec23-pool-integration');assert.equal(env.APPROVED_PACKAGE_SHA,JSON.parse(await fs.readFile('pool-integration-plan.json','utf8')).after);}
+else assert.equal(env.GITHUB_REF,'refs/heads/main');
+assert.equal(env.GITHUB_RUN_ATTEMPT,'1');
 assert(Number.isInteger(host)&&host>=0&&host<20&&/^[a-f0-9]{64}$/.test(planHash));
 assert.equal(digest(await fs.readFile('hourly-package.zip')),env.APPROVED_PACKAGE_SHA);
-const transport=new R2Transport({endpoint:env.R2_ENDPOINT,bucket:'market-pilot-state-trial',prefix:'i015-trial/hourly-live-v1',accessKeyId:env.R2_ACCESS_KEY_ID,secretAccessKey:env.R2_SECRET_ACCESS_KEY},{maxRequests:300,maxUploadBytes:40*1024*1024});
+const transport=new R2Transport({endpoint:env.R2_ENDPOINT,bucket:'market-pilot-state-trial',prefix:shadowParent?'i015-trial/pool-shadow-'+shadowParent:'i015-trial/hourly-live-v1',accessKeyId:env.R2_ACCESS_KEY_ID,secretAccessKey:env.R2_SECRET_ACCESS_KEY},{maxRequests:300,maxUploadBytes:40*1024*1024});
 const store=new ObjectSnapshotStore(transport),cap=createBlobCapability(store);
 const receipt={version:1,planHash,host,release:env.APPROVED_PACKAGE_SHA,results:[]};
 let memory;
 try{
-  const plan=await readRemotePlan(store,planHash);assert.equal(plan.release,env.APPROVED_PACKAGE_SHA);assert(host<plan.hosts);
+  const plan=await readRemotePlan(store,planHash);assert.equal(plan.release,env.APPROVED_PACKAGE_SHA);assert(host<plan.hosts);if(shadowParent)assert.equal(plan.runId,shadowParent);
   const assignments=plan.assignments.slice(host*2,host*2+2),policy=JSON.parse(await fs.readFile('app/hourly/remote-execution-policy.json'));
   assert.equal(plan.executionPolicy,policy.policy);assert.deepEqual(plan.fixedAssets,fixedAssetContext());
   for(const a of assignments){

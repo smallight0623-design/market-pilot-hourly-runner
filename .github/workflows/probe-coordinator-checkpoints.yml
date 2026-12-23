@@ -1,63 +1,46 @@
-name: Isolated coordinator batch checkpoint admission
+name: Real product account recognition pool shadow
 on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
+  actions: write
 concurrency:
-  group: isolated-coordinator-batch-checkpoints
+  group: isolated-real-pool-shadow
   cancel-in-progress: false
 jobs:
-  probe:
+  shadow:
+    if: github.ref == 'refs/heads/test/dec23-pool-integration'
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: worker-bridge-comparison
-          run-id: '51237588084'
-          github-token: ${{ github.token }}
-          path: reference
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Download unchanged accepted recognition package and exact active bank
+      - name: Download the qualified candidate release
         run: |
           node bootstrap.mjs
-          cp hourly-package.zip baseline.zip
-          python - <<'PY'
-          import zipfile,pathlib,json,hashlib
-          with zipfile.ZipFile('hourly-package.zip')as z:
-            assert sum(i.file_size for i in z.infolist())<=192*1024*1024
-            for i in z.infolist():
-              n=pathlib.PurePosixPath(i.filename)
-              assert not n.is_absolute() and '..' not in n.parts and ':' not in i.filename and chr(92) not in i.filename and (i.external_attr>>16)&0o170000!=0o120000
-            m=json.loads(z.read('recognition-release-manifest.json'))
-            for n,h in m['files'].items():assert hashlib.sha256(z.read(n)).hexdigest()==h,n
-            z.extractall('app')
-          PY
-          mkdir -p probe-private
-          python prepare-remote-worker-probe.py
-          python prepare-coordinator-probe.py
+          python extract-roundtrip-package.py
         env:
-          APPROVED_PACKAGE_SHA: 6867febc35a55ba586226cee3bb845b92354b76fe0ab7904185aeaa9a92c98e8
+          APPROVED_PACKAGE_SHA: d1f51a02c3112d951078e62b9ccc8c81582254b2724a821495471ef041210810
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - name: Original checkpoint and remote coordinator guard tests
-        run: node --test app/hourly/remote-recognition-coordinator.test.mjs app/hourly/remote-recognition-contract.test.mjs app/hourly/remote-recognition-worker.test.mjs app/hourly/recognition-checkpoint.test.mjs
-      - name: Original coordinator lease and real isolated R2 checkpoint admission
-        run: node probe-coordinator-checkpoints.mjs
+      - name: Issue actual saved-product recognition tasks under isolated coordinator lease
+        run: node --max-old-space-size=4096 shadow-pool-integration.mjs
         env:
-          APPROVED_PACKAGE_SHA: 6867febc35a55ba586226cee3bb845b92354b76fe0ab7904185aeaa9a92c98e8
+          APPROVED_PACKAGE_SHA: d1f51a02c3112d951078e62b9ccc8c81582254b2724a821495471ef041210810
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          SELECTIVE_LOCAL_ANALYSIS: ${{ vars.SELECTIVE_LOCAL_ANALYSIS }}
+          AI_MODEL_ROUTING: ${{ vars.AI_MODEL_ROUTING }}
+          LOCAL_CURRENCY_AUTHORITY: v1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: coordinator-checkpoint-proof
-          path: probe-private/
+          name: real-pool-shadow-proof
+          path: probe-private/shadow-proof.json
           retention-days: 7
