@@ -124,6 +124,9 @@ jobs:
           DISCORD_ROUTING_KEY: ${{ secrets.DISCORD_ROUTING_KEY }}
   hourly:
     if: ${{ (vars.PAID_8591_ENABLED == 'true' || vars.FREE_8591_PUBLISH_ENABLED == 'true') && contains(inputs.scheduled_for, ':00:00.000Z') }}
+    permissions:
+      contents: read
+      actions: write
     concurrency:
       group: market-pilot-single-cloud-publisher
       cancel-in-progress: false
@@ -264,6 +267,8 @@ jobs:
           exit "$result"
         env:
           ACCOUNT_WORK_ROLE: analyze
+          REMOTE_RECOGNITION_HOSTS: ${{ vars.REMOTE_RECOGNITION_HOSTS }}
+          REMOTE_RECOGNITION_TOKEN: ${{ vars.REMOTE_RECOGNITION_HOSTS != '' && github.token || '' }}
           DETAIL_PROVIDER: ${{ (vars.FREE_8591_COLLECTION_ENABLED == 'true' || vars.FREE_8591_PUBLISH_ENABLED == 'true') && 'scrapling' || 'scrappey' }}
           SCRAPPEY_API_KEY: ${{ vars.PAID_8591_ENABLED == 'true' && secrets.SCRAPPEY_API_KEY || '' }}
           ADOPTED_RECOGNITION: v1
