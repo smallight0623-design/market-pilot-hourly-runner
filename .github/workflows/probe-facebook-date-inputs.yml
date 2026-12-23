@@ -46,7 +46,7 @@ jobs:
         run: |
           node --test fb-date-probe-policy.test.mjs
           node --check probe-facebook-date-inputs.mjs
-          node --test app/facebook/collection-limits.test.mjs app/facebook/collection-accounting.test.mjs app/facebook/cas-store.test.mjs
+          node --test app/facebook/collection-limits.test.mjs app/facebook/collection-accounting.test.mjs app/facebook/automatic.test.mjs
       - name: Three date formats; original ledger reservations before each request; never publish
         run: node --max-old-space-size=2048 probe-facebook-date-inputs.mjs
         env:
