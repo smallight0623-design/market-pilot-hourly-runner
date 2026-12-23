@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 import {S3Client,GetObjectCommand} from '@aws-sdk/client-s3';import {downloadBundle} from './bootstrap.mjs';
 import {decodeRoutes} from './app/facebook/registry.mjs';import {textFeedEntry} from './app/facebook/text-feed.mjs';import {cardParts} from './app/facebook/feed.mjs';
+import {readbackImageNames} from './app/facebook/discord-transport.mjs';
 const env=process.env,runId=env.FB_AUDIT_RUN_ID;assert(/^fb-\d+$/.test(runId??''));
 const sdk=new S3Client({endpoint:env.R2_ENDPOINT,region:'auto',forcePathStyle:true,maxAttempts:1,credentials:{accessKeyId:env.R2_ACCESS_KEY_ID,secretAccessKey:env.R2_SECRET_ACCESS_KEY}}),prefix='i015-trial/hourly-live-v1/';
 let gets=0,discordGets=0;const report={at:new Date().toISOString(),runId,status:'failed',failure:null,proofs:[],sourceTriggers:0,modelCalls:0,discordWrites:0,productionWrites:0};
@@ -23,8 +24,13 @@ try{
   const sent=receipt.messages[0];assert(/^\d{17,20}$/.test(sent.messageId));assert.equal(sent.messageId,receipt.observedMessageId);assert(/^[a-f0-9]{64}$/.test(sent.afterEvidenceHash??''));
   const saved=await get('blobs/'+sent.afterEvidenceHash+'.blob',200000);assert.equal(sha(saved),sent.afterEvidenceHash);const before=JSON.parse(saved);assert.equal(before.id,sent.messageId);assert.deepEqual(normalize(before.embeds?.[0]),normalize(expected.embeds[0]));
   assert(++discordGets<=20,'fb_audit_discord_read_budget');const response=await fetch(route.url+'/messages/'+sent.messageId,{method:'GET',redirect:'error',signal:AbortSignal.timeout(20000)});assert(response.ok,'fb_audit_discord_http_'+response.status);assert(Number(response.headers.get('content-length')??0)<=200000);const bytes=Buffer.from(await response.arrayBuffer());assert(bytes.length<=200000);const actual=JSON.parse(bytes);
-  assert.equal(actual.id,sent.messageId);assert.equal(actual.channel_id,route.channelId);assert.equal(actual.webhook_id,route.webhookId);assert.deepEqual(normalize(actual.embeds?.[0]),normalize(expected.embeds[0]));assert.equal((actual.attachments??[]).length,Math.min(4,post.images.length));
-  report.proofs.push({key:item.key,direction:entry.direction,sourceUrl:post.url,publishedAt:post.publishedAt,messageId:actual.id,channelId:actual.channel_id,images:actual.attachments?.length??0,currentDiscordGet:true,savedEvidenceSha:sent.afterEvidenceHash,currentMessageSha:sha(bytes)});
+  assert(actual.id===sent.messageId&&actual.channel_id===route.channelId&&actual.webhook_id===route.webhookId,'fb_audit_discord_identity');
+  assert.deepEqual(normalize(actual.embeds?.[0]),normalize(expected.embeds[0]),'fb_audit_discord_embed_changed');
+  assert((actual.content??'')===(before.content??''),'fb_audit_discord_content_changed');
+  const savedImages=readbackImageNames(before),actualImages=readbackImageNames(actual);
+  assert(savedImages.size===expected.imageReferences.length&&savedImages.size===sent.attachmentCount,'fb_audit_saved_image_count');
+  assert(actualImages.size===savedImages.size&&[...savedImages].every(name=>actualImages.has(name)),'fb_audit_discord_images_changed');
+  report.proofs.push({key:item.key,direction:entry.direction,sourceUrl:post.url,publishedAt:post.publishedAt,messageId:actual.id,channelId:actual.channel_id,images:actualImages.size,currentDiscordGet:true,savedEvidenceSha:sent.afterEvidenceHash,currentMessageSha:sha(bytes)});
  }
  report.verifiedDirections=[...new Set(report.proofs.map(p=>p.direction))];report.unverifiedDirections=['sale','buy'].filter(d=>!report.verifiedDirections.includes(d));
  report.status=report.proofs.length?'actual_collection_and_known_deliveries_read_back':report.health?.sourceErrors>0?'provider_error_no_delivery_sample':'no_eligible_delivery_sample';report.noNewDeliveryFailures=!(run.summary.out??[]).some(x=>['unknown','delivery_needs_review','delivery_preparation_failed','image_preparation_failed'].includes(x.status));
