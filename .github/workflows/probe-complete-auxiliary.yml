@@ -73,14 +73,17 @@ jobs:
           ../.recognition-venv/bin/python recognition/probe_shop_acceptance.py visual-pattern/engine > "$RUNNER_TEMP/completion-acceptance.log" 2>&1
           ../.recognition-venv/bin/python recognition/probe_anchored_acceptance.py visual-pattern/engine >> "$RUNNER_TEMP/completion-acceptance.log" 2>&1
           tail -3 "$RUNNER_TEMP/completion-acceptance.log"
+      - name: Keep artifact paths relative to one directory
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/completion-acceptance.log" ]; then
+            cp "$RUNNER_TEMP/completion-acceptance.log" probe-private/completion-acceptance.log
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: recognition-${{ matrix.mode }}
-          path: |
-            probe-private/recognition-${{ matrix.mode }}.json
-            probe-private/auxiliary-patch.json
-            ${{ runner.temp }}/completion-acceptance.log
+          path: probe-private/
           retention-days: 7
   compare:
     needs: recognition
