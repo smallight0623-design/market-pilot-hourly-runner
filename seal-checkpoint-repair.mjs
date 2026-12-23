@@ -1,0 +1,13 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';
+const plan=JSON.parse(await fs.readFile('checkpoint-repair-plan.json'));
+const proof=JSON.parse(await fs.readFile('probe-private/coordinator-checkpoint-proof.json'));
+const log=await fs.readFile('probe-private/checkpoint-repair-tests.log','utf8');
+const tests=Number(log.match(/^# tests (\d+)$/m)?.[1]),passed=Number(log.match(/^# pass (\d+)$/m)?.[1]);
+assert(tests>=777&&tests===passed&&/^# fail 0$/m.test(log),'full_regression_required');
+assert.equal(proof.status,'completed');assert.equal(proof.summary.freshStoreVerified,2);
+assert.equal(proof.summary.checkpointedInOneCommit,2);assert.equal(proof.summary.staleClaimsRejected,2);
+assert(proof.summary.generationAfterCleanupMonotonic&&proof.summary.changedSourceSkipped&&proof.summary.otherSourceStillCheckpointed&&proof.summary.outboxEmpty);
+for(const k of ['productionWrites','sourceCalls','modelCalls','paidRequests','discordCalls'])assert.equal(proof[k],0);
+assert.deepEqual(plan.allowedChanges,['hourly/recognition-checkpoint.mjs','hourly/recognition-checkpoint.test.mjs','recognition-release-manifest.json']);
+const report={version:1,status:'checkpoint_restore_only_qualified',candidate:plan.after,baseline:plan.before,delta:plan.delta,allowedChanges:plan.allowedChanges,tests,passed,pythonRegressionPassed:true,qualificationRun:process.env.GITHUB_RUN_ID,qualificationHead:process.env.GITHUB_SHA,proof,recognitionCodeUnchanged:true,valuationUnchanged:true,notificationsUnchanged:true,facebookUnchanged:true,productionWrites:0,sourceCalls:0,paidRequests:0,aiCalls:0,discordCalls:0};
+await fs.writeFile('probe-private/soak.private.json',JSON.stringify(report));console.log(JSON.stringify({status:report.status,tests,candidate:plan.after}));

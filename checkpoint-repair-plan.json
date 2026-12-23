@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "before": "6867febc35a55ba586226cee3bb845b92354b76fe0ab7904185aeaa9a92c98e8",
+  "after": "31b2e4878f9725e54ecbf529f0ef907b0a8cd5a0f1374eb08c9fe207696c2c20",
+  "delta": "33484d7803d351f4b322f004641f5232c6f3e551b59f4d6d7046b6d8b085729e",
+  "allowedChanges": [
+    "hourly/recognition-checkpoint.mjs",
+    "hourly/recognition-checkpoint.test.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "recognitionCodeUnchanged": true,
+  "valuationUnchanged": true,
+  "notificationsUnchanged": true,
+  "deliveryUnchanged": true,
+  "facebookUnchanged": true
+}

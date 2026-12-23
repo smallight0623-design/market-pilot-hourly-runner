@@ -1,0 +1,74 @@
+name: Qualify trusted fixed evidence checkpoint restore
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: isolated-checkpoint-repair-qualification
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Materialize only the immutable checkpoint repair candidate
+        run: |
+          node materialize-checkpoint-repair.mjs
+          APPROVED_PACKAGE_SHA=$(python -c "import json;print(json.load(open('checkpoint-repair-plan.json'))['after'])") node bootstrap.mjs
+          python extract-checkpoint-repair.py
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m venv .scrapling-venv && .scrapling-venv/bin/python -m pip install -r app/scrapling/requirements.txt
+      - name: Original Python collector regression without source calls
+        run: .scrapling-venv/bin/python -m unittest discover -s app/scrapling -p 'test_*.py'
+      - name: Complete account, gift, FB, valuation, alert and delivery regression
+        working-directory: app
+        run: |
+          mkdir -p ../probe-private
+          node --test --test-concurrency=2 cloud-state/*.test.mjs hourly/*.test.mjs scrapling/*.test.mjs scrappey/*.test.mjs gifts/*.test.mjs alerts/*.test.mjs favorites/*.test.mjs resource-library/*.test.mjs facebook/*.test.mjs recognition/fixed-proof.test.mjs > ../probe-private/checkpoint-repair-tests.log 2>&1 || { grep -A 32 -B 3 'not ok' ../probe-private/checkpoint-repair-tests.log; tail -12 ../probe-private/checkpoint-repair-tests.log; exit 1; }
+          tail -8 ../probe-private/checkpoint-repair-tests.log
+      - uses: actions/download-artifact@v4
+        with:
+          name: worker-bridge-comparison
+          run-id: '51237588084'
+          github-token: ${{ github.token }}
+          path: reference
+      - name: Install only hashed isolated coordinator test helpers
+        run: |
+          python prepare-remote-worker-probe.py
+          python prepare-checkpoint-coordinator.py
+          node --test app/hourly/remote-recognition-coordinator.test.mjs app/hourly/remote-recognition-contract.test.mjs app/hourly/remote-recognition-worker.test.mjs app/hourly/recognition-checkpoint.test.mjs > probe-private/coordinator-guards.log 2>&1
+          tail -8 probe-private/coordinator-guards.log
+      - name: Actual saved fixed evidence across a fresh R2 client and ordinary checkpoint reader
+        run: node probe-checkpoint-repair.mjs
+        env:
+          APPROVED_PACKAGE_SHA: 31b2e4878f9725e54ecbf529f0ef907b0a8cd5a0f1374eb08c9fe207696c2c20
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Seal exact candidate and regression evidence
+        run: |
+          node seal-checkpoint-repair.mjs
+          node save-scrapling-soak.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checkpoint-repair-qualification
+          path: probe-private/
+          retention-days: 7
