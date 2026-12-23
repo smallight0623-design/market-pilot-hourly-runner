@@ -1,8 +1,14 @@
 {
-  "coreCommit": "16c2f68",
+  "before": {
+    "recognition-checkpoint.mjs": "463eb17c095e32854807faa50465c93c852fd99d02c7d5149cc35832c970a0d5",
+    "recognition-checkpoint.test.mjs": "a1b7980b67e540d5ad8ae2ef8ce38b276c3cba249e0e768de2123c8811a0c47a"
+  },
+  "coreCommit": "9e83f78",
   "files": {
+    "recognition-checkpoint.mjs": "ace78f28dcdbf5dcedd80629923b508f9fa60d95a4a5b2e1df209f4c07da6306",
+    "recognition-checkpoint.test.mjs": "0f0595cb6406a5f5211975240bbbb2b6677c226aa5cf9582c71e200e8d3f6aa1",
     "remote-recognition-coordinator.mjs": "a87bbe1cf4b791895934bce12264c0b22ccc9084dcc4cefe7084d8b4a327f093",
-    "remote-recognition-coordinator.test.mjs": "fdebef3c99ae018671a2281f8adb02159cd36ec189b0645520753b3c010246cb"
+    "remote-recognition-coordinator.test.mjs": "b432e789a76e0f6087139625f2bf74473ee02c9751bba5fe04f726b7ed2c2e32"
   },
   "version": 1
 }
