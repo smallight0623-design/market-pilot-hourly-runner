@@ -1,0 +1,179 @@
+name: Qualify actual remote execution ZIP and durable multi-image recognition
+on:
+  workflow_dispatch:
+env:
+  WORKER_IMAGES_PER_TASK: '2'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: isolated-remote-execution-qualification
+  cancel-in-progress: false
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Materialize exact immutable execution package; no live binding changes
+        run: |
+          node materialize-remote-execution.mjs
+          APPROVED_PACKAGE_SHA=$(python -c "import json;print(json.load(open('remote-execution-plan.json'))['after'])") node bootstrap.mjs
+          python extract-remote-execution.py
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m venv .scrapling-venv && .scrapling-venv/bin/python -m pip install -r app/scrapling/requirements.txt
+      - run: .scrapling-venv/bin/python -m unittest discover -s app/scrapling -p 'test_*.py'
+      - name: Full original account, FB, gift, valuation, alert and delivery regression plus remote guards
+        working-directory: app
+        run: |
+          mkdir -p ../probe-private
+          node --test --test-concurrency=2 cloud-state/*.test.mjs hourly/*.test.mjs scrapling/*.test.mjs scrappey/*.test.mjs gifts/*.test.mjs alerts/*.test.mjs favorites/*.test.mjs resource-library/*.test.mjs facebook/*.test.mjs recognition/fixed-proof.test.mjs > ../probe-private/remote-execution-tests.log 2>&1 || { grep -A 32 -B 3 'not ok' ../probe-private/remote-execution-tests.log; tail -12 ../probe-private/remote-execution-tests.log; exit 1; }
+          tail -8 ../probe-private/remote-execution-tests.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remote-execution-regression
+          path: probe-private/remote-execution-tests.log
+          retention-days: 7
+  recognition:
+    needs: regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        mode: [left, right]
+    steps:
+      - run: echo "PROBE_JOB_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: auxiliary-completion-comparison
+          run-id: '51218439314'
+          github-token: ${{ github.token }}
+          path: reference
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Download unchanged accepted recognition package and exact active bank
+        run: |
+          node bootstrap.mjs
+          cp hourly-package.zip baseline.zip
+          python - <<'PY'
+          import zipfile,pathlib,json,hashlib
+          with zipfile.ZipFile('hourly-package.zip')as z:
+            assert sum(i.file_size for i in z.infolist())<=192*1024*1024
+            for i in z.infolist():
+              n=pathlib.PurePosixPath(i.filename)
+              assert not n.is_absolute() and '..' not in n.parts and ':' not in i.filename and chr(92) not in i.filename and (i.external_attr>>16)&0o170000!=0o120000
+            m=json.loads(z.read('recognition-release-manifest.json'))
+            for n,h in m['files'].items():assert hashlib.sha256(z.read(n)).hexdigest()==h,n
+            z.extractall('app')
+          PY
+          node download-parallel-recognition-assets.mjs
+          python prepare-remote-execution-probe.py
+        env:
+          APPROVED_PACKAGE_SHA: a1e3dd38c8b65cf6ebd758245756c4690ba1692226be3c2b8167f9010137351c
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: python
+        run: echo "version=$(python -c 'import sys; print(sys.version.split()[0])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: runtime
+        with:
+          path: .recognition-venv
+          key: cpu-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.version }}-${{ hashFiles('app/recognition/requirements-linux.txt', 'recognition-runtime-verify.py') }}-torch215cpu-tv0292cpu
+      - if: steps.runtime.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .recognition-venv
+          .recognition-venv/bin/python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu > "$RUNNER_TEMP/torch-install.log" 2>&1
+          .recognition-venv/bin/python -m pip install -r app/recognition/requirements-linux.txt > "$RUNNER_TEMP/pattern-install.log" 2>&1
+      - run: .recognition-venv/bin/python recognition-runtime-verify.py
+        env:
+          EXPECTED_PYTHON_VERSION: ${{ steps.python.outputs.version }}
+      - name: Original checkpoint and isolated worker contract checks
+        run: node --test app/hourly/remote-recognition-coordinator.test.mjs app/hourly/remote-recognition-contract.test.mjs app/hourly/remote-recognition-worker.test.mjs app/hourly/recognition-checkpoint.test.mjs worker-blob-capability.test.mjs
+      - name: Same recognition code and inputs; no production credentials
+        run: node --max-old-space-size=1024 durable-worker-bridge-broker.mjs '${{ matrix.mode }}'
+        env:
+          REMOTE_EXECUTION_PACKAGE_SHA: a1e3dd38c8b65cf6ebd758245756c4690ba1692226be3c2b8167f9010137351c
+          REFERENCE_SHA: fa78d449c24ad3d0d9e863dfc7c451636f20ada7fe76c7e92448d004142ad985
+          RECOGNITION_PYTHON: ${{ github.workspace }}/.recognition-venv/bin/python
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Retain original positive and negative recognition acceptance in completion mode
+        if: matrix.mode == 'left'
+        working-directory: app
+        run: |
+          ../.recognition-venv/bin/python recognition/probe_shop_acceptance.py visual-pattern/engine > "$RUNNER_TEMP/completion-acceptance.log" 2>&1
+          ../.recognition-venv/bin/python recognition/probe_anchored_acceptance.py visual-pattern/engine >> "$RUNNER_TEMP/completion-acceptance.log" 2>&1
+          tail -3 "$RUNNER_TEMP/completion-acceptance.log"
+      - name: Keep artifact paths relative to one directory
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/completion-acceptance.log" ]; then
+            cp "$RUNNER_TEMP/completion-acceptance.log" probe-private/completion-acceptance.log
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worker-bridge-${{ matrix.mode }}
+          path: probe-private/
+          retention-days: 7
+  compare:
+    needs: recognition
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: worker-bridge-*
+          merge-multiple: true
+          path: results
+      - uses: actions/download-artifact@v4
+        with:
+          name: remote-execution-regression
+          path: results
+      - uses: actions/download-artifact@v4
+        with:
+          name: auxiliary-completion-comparison
+          run-id: '51218439314'
+          github-token: ${{ github.token }}
+          path: reference
+      - name: Independent frozen-reference comparison and fresh R2 reads
+        run: |
+          node seal-remote-execution.mjs
+          node save-scrapling-soak.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remote-execution-qualification
+          path: probe-private/
+          retention-days: 7

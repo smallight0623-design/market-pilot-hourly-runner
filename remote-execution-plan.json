@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "before": "6867febc35a55ba586226cee3bb845b92354b76fe0ab7904185aeaa9a92c98e8",
+  "after": "a1e3dd38c8b65cf6ebd758245756c4690ba1692226be3c2b8167f9010137351c",
+  "delta": "e48b5766adbe220d6fd75ea33059d60a9d622f16cf0968cc6e4f132d00d76d8a",
+  "allowedChanges": [
+    "hourly/recognition-checkpoint.mjs",
+    "hourly/recognition-checkpoint.test.mjs",
+    "hourly/remote-execution-policy.json",
+    "hourly/remote-recognition-contract.mjs",
+    "hourly/remote-recognition-contract.test.mjs",
+    "hourly/remote-recognition-coordinator.mjs",
+    "hourly/remote-recognition-coordinator.test.mjs",
+    "hourly/remote-recognition-worker.mjs",
+    "hourly/remote-recognition-worker.test.mjs",
+    "recognition-release-manifest.json",
+    "recognition/adopted.py",
+    "recognition/probe_anchored_acceptance.py",
+    "recognition/probe_shop_acceptance.py",
+    "recognition/skin-core/hybrid.py"
+  ],
+  "executionPolicy": "complete-selected-auxiliary-v1",
+  "pricingNotificationsDedupUnchanged": true,
+  "formalIntegrationImplemented": false
+}
