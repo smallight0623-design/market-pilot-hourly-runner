@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "before": "1aaef2d7a893a31b0bf28c7b2b31b1c85c084839821e1b589a89343f8f2905a4",
+  "after": "204309eda28c21809936f1b86ddd6707ce1ceb0f56a23e3035d8271f75cd60ca",
+  "delta": "334d9ce4c2999a4cf87e634aeccab3cc80eec25be44867a58c98061696fea44f",
+  "allowedChanges": [
+    "facebook/automatic.mjs",
+    "facebook/cloud-runner.mjs",
+    "facebook/collection-limits.mjs",
+    "facebook/collection-limits.test.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "accountCodeUnchanged": true,
+  "recognitionCodeUnchanged": true,
+  "valuationUnchanged": true,
+  "notificationsUnchanged": true,
+  "fbWindowClassificationDedupCodeUnchanged": true
+}

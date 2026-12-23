@@ -1,0 +1,57 @@
+name: Qualify Facebook bounded free allowance with original fixed windows
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: isolated-fb-bounded-qualification
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Materialize isolated immutable Facebook candidate
+        run: |
+          node materialize-fb-bounded.mjs
+          APPROVED_PACKAGE_SHA=$(python -c "import json;print(json.load(open('fb-bounded-plan.json'))['after'])") node bootstrap.mjs
+          python extract-fb-bounded.py
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Original Facebook classification, time-window, quota, image, routing and dedup regression
+        working-directory: app
+        run: |
+          mkdir -p ../probe-private
+          node --test facebook/*.test.mjs > ../probe-private/fb-bounded-tests.log 2>&1 || { grep -A 32 -B 3 'not ok' ../probe-private/fb-bounded-tests.log; tail -12 ../probe-private/fb-bounded-tests.log; exit 1; }
+          tail -8 ../probe-private/fb-bounded-tests.log
+          node --check facebook/cloud-runner.mjs
+      - name: Existing lease recovery and unchanged storage-entry compatibility
+        run: |
+          node --test fb-lease-recovery.test.mjs
+          node fb-storage-install.mjs
+          node --check app/facebook/checkpoint-entry.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Seal exact candidate and all original Facebook tests
+        run: |
+          node seal-fb-bounded.mjs
+          node save-scrapling-soak.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fb-bounded-qualification
+          path: probe-private/
+          retention-days: 7
