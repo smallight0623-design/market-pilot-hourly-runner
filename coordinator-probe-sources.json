@@ -1,0 +1,8 @@
+{
+  "coreCommit": "16c2f68",
+  "files": {
+    "remote-recognition-coordinator.mjs": "a87bbe1cf4b791895934bce12264c0b22ccc9084dcc4cefe7084d8b4a327f093",
+    "remote-recognition-coordinator.test.mjs": "fdebef3c99ae018671a2281f8adb02159cd36ec189b0645520753b3c010246cb"
+  },
+  "version": 1
+}
