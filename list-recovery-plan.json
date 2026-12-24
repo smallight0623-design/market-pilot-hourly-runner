@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "before": "6fceb56301bc5b4e1ae82844ca481ff6ab27e39e628c6f11b85496fe6a86f240",
+  "after": "d5c95ffb7890a86a990967862d03491117c89df1f88c411ac45435a5ea7b797c",
+  "delta": "8d121cd672b504805353be45ed17ca04e6a2874b519e59450917f11fa667898a",
+  "allowedChanges": [
+    "hourly/live.mjs",
+    "hourly/runner.mjs",
+    "recognition-release-manifest.json",
+    "scrapling/list-recovery.mjs",
+    "scrapling/list-recovery.test.mjs",
+    "scrapling/retry-policy.mjs"
+  ],
+  "executionPolicy": "complete-selected-auxiliary-v1",
+  "formalIntegrationImplemented": true,
+  "formalDeployed": false
+}
