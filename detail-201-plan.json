@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "before": "7fbc84e04d9460046b24e17cead5f947124b77c522ef510d2e9450870d1e4ec8",
+  "after": "498eb717346bdd6a5ea9e849ea68171db9dd71a7549a9552decc70ff54d712d2",
+  "delta": "74bffb0732858c78aa5b831d8aa621a643e97d4e7df00250a3b5cc47fd28fe96",
+  "allowedChanges": [
+    "hourly/diagnostics.mjs",
+    "hourly/live.mjs",
+    "hourly/runner.mjs",
+    "recognition-release-manifest.json",
+    "scrapling/live-reader.mjs",
+    "scrapling/live-reader.test.mjs",
+    "scrapling/provider.mjs"
+  ],
+  "executionPolicy": "verified-detail-201-notice-v1",
+  "formalIntegrationImplemented": true,
+  "formalDeployed": false
+}
