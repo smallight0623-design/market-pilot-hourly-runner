@@ -1,8 +1,8 @@
 {
   "version": 1,
   "before": "ec3c45b3e60feaea6746c84a804c10391febcd115c1d6551c8c51da86f4d7d53",
-  "after": "f92025f40ae89dfe68d9f7dbdd2b4be4b2c493604e09a94022840321f33c97f4",
-  "delta": "d620b99fdcc2285ce1d6220c74fb50fd6a74c79593ece3f8a39141019fe4111d",
+  "after": "7fbc84e04d9460046b24e17cead5f947124b77c522ef510d2e9450870d1e4ec8",
+  "delta": "3fc025f90e3f60312cf7fd2a305cd8b58834930ea46fd13346db8bf011765b3d",
   "allowedChanges": [
     "hourly/remote-recognition-worker.mjs",
     "recognition-release-manifest.json",
@@ -10,6 +10,7 @@
     "recognition/runtime.mjs",
     "recognition/skin-core/independent.py",
     "recognition/skin-core/long_image.py",
+    "recognition/skin-core/test_adopted_review_resume.py",
     "recognition/skin-core/test_long_image.py"
   ],
   "executionPolicy": "complete-selected-auxiliary-v1",
