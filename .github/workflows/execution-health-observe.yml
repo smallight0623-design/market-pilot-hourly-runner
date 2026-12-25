@@ -12,6 +12,25 @@ permissions:
   contents: read
   actions: read
 jobs:
+  detail_observation:
+    name: Archive 8591 detail outcomes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test detail-201-observation.test.mjs
+      - name: Save a private report from existing collection receipts
+        run: node detail-201-reporter.mjs
+        env:
+          HEALTH_TARGET_RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          GITHUB_TOKEN: ${{ github.token }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
   execution_health:
     runs-on: ubuntu-latest
     timeout-minutes: 85
