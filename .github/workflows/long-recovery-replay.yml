@@ -1,0 +1,70 @@
+name: Qualify original long-image recognition
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 39
+    strategy:
+      fail-fast: false
+      matrix:
+        product: ['2421261275', '2421262780', '2421265297']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Extract the exact candidate
+        run: |
+          PACKAGE_SHA=$(node -p "require('./long-recovery-plan.json').after")
+          echo "APPROVED_PACKAGE_SHA=$PACKAGE_SHA" >> "$GITHUB_ENV"
+          APPROVED_PACKAGE_SHA=$PACKAGE_SHA node bootstrap.mjs
+          python extract-roundtrip-package.py
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: python
+        run: echo "version=$(python -c 'import sys; print(sys.version.split()[0])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: runtime
+        with:
+          path: .recognition-venv
+          key: cpu-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.version }}-${{ hashFiles('app/recognition/requirements-linux.txt', 'recognition-runtime-verify.py') }}-torch215cpu-tv0292cpu
+      - if: steps.runtime.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .recognition-venv
+          .recognition-venv/bin/python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu > "$RUNNER_TEMP/torch-install.log" 2>&1
+          .recognition-venv/bin/python -m pip install -r app/recognition/requirements-linux.txt > "$RUNNER_TEMP/pattern-install.log" 2>&1
+      - run: .recognition-venv/bin/python recognition-runtime-verify.py
+        env:
+          EXPECTED_PYTHON_VERSION: ${{ steps.python.outputs.version }}
+      - name: Verify fixed recognition assets
+        run: node bootstrap-recognition.mjs
+        env:
+          RECOGNITION_ASSETS_REQUIRED: '1'
+          APPROVED_PACKAGE_SHA: ${{ env.APPROVED_PACKAGE_SHA }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Replay original listing images without publication
+        run: node qualify-long-recovery.mjs
+        env:
+          QUALIFY_PRODUCT: ${{ matrix.product }}
+          RECOGNITION_PYTHON: ${{ github.workspace }}/.recognition-venv/bin/python
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: long-recovery-${{ matrix.product }}
+          path: proof/
+          retention-days: 7
