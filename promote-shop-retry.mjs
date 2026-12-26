@@ -18,6 +18,10 @@ assert.equal(sha(await fs.readFile('hourly-package.zip')),p.after);
 const regression=(await fs.readFile('qualification/shop-retry-tests.log')).toString();
 const tests=Number(regression.match(/^# tests (\d+)$/m)?.[1]);
 assert(tests>=880 && tests===Number(regression.match(/^# pass (\d+)$/m)?.[1]) && /^# fail 0$/m.test(regression));
+const replay=(await fs.readFile('qualification/shop-retry-replay.log','utf8')).trim().split('\n').map(line=>JSON.parse(line));
+assert.deepEqual(replay.map(row=>[row.sku,row.image]),[['2421281296',19],['2421282076',1],['2421282076',2],['2421282095',1],['2421282095',2]]);
+assert(replay.every(row=>row.status==='scanned_selected_routes'));
+assert.deepEqual(replay[0].retry.map(([status])=>status),['partial','completed']);
 async function github(path){
   const response=await fetch('https://api.github.com/repos/'+e.GITHUB_REPOSITORY+path,{headers:{Authorization:'Bearer '+e.GITHUB_TOKEN,'User-Agent':'market-pilot-guarded-promotion'},signal:AbortSignal.timeout(15000),redirect:'error'});
   assert(response.ok,'github_read_failed');

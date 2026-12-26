@@ -38,8 +38,21 @@ jobs:
         run: |
           python -m pip install numpy==1.26.4 pillow==11.3.0 opencv-python-headless==4.11.0.86
           python -m unittest test_portrait_regions test_shop_regions test_adopted_review_resume
+      - name: Read immutable originals and historical recognition evidence
+        run: node shop-retry-inputs.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - name: Replay the original timeout and two control listings
+        working-directory: shop-retry-inputs
+        shell: bash
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '2'
+        run: python -u ../shop-retry-replay.py | tee ../proof/shop-retry-replay.log
       - uses: actions/upload-artifact@v4
         with:
           name: shop-retry-qualification
-          path: proof/shop-retry-tests.log
+          path: proof/*.log
           retention-days: 7
