@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {downloadBundle} from './bootstrap.mjs';
+import {R2Transport} from './app/cloud-state/r2-transport.mjs';
 
 const root = 'shop-retry-inputs';
 const planHash = '80c056e3296d240e1cda35997fd9778e57b47b8eafcc7cbd1186d25f84965fdd';
@@ -34,4 +36,14 @@ for (const [id, indices] of [['2421281296',[19]],['2421282076',[1,2]],['24212820
 const bank=plans[0].bank;
 assert.deepEqual(bank,plans[1].bank);
 assert.equal(config.executionPolicy,'bounded-same-run-shop-scan-resume-v1');
-await Promise.all([download(bank.metadataHash,'reference-bank.json'),download(bank.npzHash,'reference-bank.npz')]);
+const env=process.env;
+const transport=new R2Transport({endpoint:env.R2_ENDPOINT,bucket:'market-pilot-state-trial',prefix:'i015-trial/hourly-live-v1',accessKeyId:env.R2_ACCESS_KEY_ID,secretAccessKey:env.R2_SECRET_ACCESS_KEY},{maxRequests:10});
+try {
+  for (const [hash, ext, limit] of [[bank.metadataHash,'json',1024*1024],[bank.npzHash,'npz',40*1024*1024]]) {
+    const object=await transport.getCatalog('console-catalog-v1/features/'+hash+'.'+ext,limit);
+    assert(object && createHash('sha256').update(object.bytes).digest('hex')===hash,'historical_bank_identity');
+    await fs.writeFile(root+'/reference-bank.'+ext,object.bytes);
+  }
+} finally {
+  transport.close();
+}
