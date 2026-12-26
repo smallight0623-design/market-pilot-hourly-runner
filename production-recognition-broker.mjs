@@ -5,7 +5,7 @@ import {fork} from 'node:child_process';
 import {R2Transport} from './app/cloud-state/r2-transport.mjs';
 import {ObjectSnapshotStore} from './app/cloud-state/object-store.mjs';
 import {digest} from './app/cloud-state/storage.mjs';
-import {readRemotePlan,remoteClaimsCurrent,remoteReceiptKey} from './app/hourly/remote-recognition-pool.mjs';
+import * as recognitionPool from './app/hourly/remote-recognition-pool.mjs';
 import {validateRemoteAssignment} from './app/hourly/remote-recognition-contract.mjs';
 import {readVersion} from './app/configuration/versions.mjs';
 import {installCatalogBank} from './app/catalog/runtime.mjs';
@@ -15,6 +15,7 @@ import {createBlobCapability} from './worker-blob-capability.mjs';
 import {trackOwnedMemory} from './probe-owned-memory.mjs';
 
 const env=process.env,host=Number(env.REMOTE_HOST),planHash=env.REMOTE_PLAN_HASH;
+const {readRemotePlan,remoteClaimsCurrent,remoteReceiptKey,recognitionWorkForHost}=recognitionPool;
 assert.equal(env.GITHUB_REPOSITORY,'smallight0623-design/market-pilot-hourly-runner');
 assert.equal(env.GITHUB_REF,'refs/heads/main');assert.equal(env.GITHUB_RUN_ATTEMPT,'1');
 assert(Number.isInteger(host)&&host>=0&&host<20&&/^[a-f0-9]{64}$/.test(planHash));
@@ -25,7 +26,8 @@ const receipt={version:1,planHash,host,release:env.APPROVED_PACKAGE_SHA,results:
 let memory;
 try{
   const plan=await readRemotePlan(store,planHash);assert.equal(plan.release,env.APPROVED_PACKAGE_SHA);assert(host<plan.hosts);
-  const assignments=plan.assignments.slice(host*2,host*2+2),policy=JSON.parse(await fs.readFile('app/hourly/remote-execution-policy.json'));
+  const assignments=recognitionWorkForHost?recognitionWorkForHost(plan,host):plan.assignments.slice(host*2,host*2+2);
+  const policy=JSON.parse(await fs.readFile('app/hourly/remote-execution-policy.json'));
   assert.equal(plan.executionPolicy,policy.policy);assert.deepEqual(plan.fixedAssets,fixedAssetContext());
   for(const a of assignments){
     validateRemoteAssignment(a.task,a.claim,{executionRelease:plan.release});
@@ -43,7 +45,10 @@ try{
   assert.equal(installed.referenceCount,referenceCount);
   assert(await current(),'remote_claim_not_current');
   // The model process sees only its own two immutable tasks and allowed blobs.
-  const allowed=new Set(assignments.flatMap(a=>[...a.task.images.map(i=>i.sha256),...(a.resumeReference?[a.resumeReference.hash]:[])])),saved=new Map();
+  const allowed=new Set(assignments.flatMap(a=>[
+    ...(a.imageIndices??a.task.images.map((_,n)=>n+1)).map(n=>a.task.images[n-1].sha256),
+    ...(a.resumeReference?[a.resumeReference.hash]:[])
+  ])),saved=new Map();
   await fs.writeFile('worker-plan.json',JSON.stringify({release:plan.release,executionPolicy:plan.executionPolicy,recognitionEndsAt:plan.recognitionEndsAt,assignments}));
   const limit=Math.min(8*1024**3,Math.floor(os.totalmem()/2));memory=trackOwnedMemory({limitBytes:limit,rssLimitBytes:limit});
   const childEnv=Object.fromEntries(['PATH','HOME','LANG','SystemRoot','SYSTEMROOT','WINDIR','TEMP','TMP','RECOGNITION_PYTHON'].filter(k=>env[k]).map(k=>[k,env[k]]));

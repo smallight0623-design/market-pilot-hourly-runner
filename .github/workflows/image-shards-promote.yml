@@ -1,0 +1,63 @@
+name: Promote qualified cross-machine 8591 image recognition
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [promote, rollback]
+        required: true
+      qualification_run:
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: image-shards-qualification
+          run-id: ${{ inputs.qualification_run }}
+          github-token: ${{ github.token }}
+          path: qualification
+      - uses: actions/download-artifact@v4
+        with:
+          name: image-shards-verified
+          run-id: ${{ inputs.qualification_run }}
+          github-token: ${{ github.token }}
+          path: qualification
+      - name: Download exact candidate and verify manifest
+        run: |
+          APPROVED_PACKAGE_SHA=$(node -p "require('./image-shards-plan.json').after") node bootstrap.mjs
+          python extract-roundtrip-package.py
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - name: Rebind only publisher and configuration after verification
+        run: node promote-image-shards.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          QUALIFICATION_RUN: ${{ inputs.qualification_run }}
+          ACCOUNT_ANALYSIS_CADENCE: ${{ vars.ACCOUNT_ANALYSIS_CADENCE }}
+          PROMOTION_MODE: ${{ inputs.mode }}
+          PAID_8591_ENABLED: ${{ vars.PAID_8591_ENABLED }}
+          PAID_FB_COLLECTION_ENABLED: ${{ vars.PAID_FB_COLLECTION_ENABLED }}
+          FREE_8591_COLLECTION_ENABLED: ${{ vars.FREE_8591_COLLECTION_ENABLED }}
+          FREE_8591_PUBLISH_ENABLED: ${{ vars.FREE_8591_PUBLISH_ENABLED }}
+          FREE_GIFTS_ENABLED: ${{ vars.FREE_GIFTS_ENABLED }}
+          FB_APPROVED_PACKAGE_SHA: ${{ vars.FB_APPROVED_PACKAGE_SHA }}
+          FB_OBSERVATION_TRIAL: ${{ vars.FB_OBSERVATION_TRIAL }}
+          FB_COLLECTION_LIMITS: ${{ vars.FB_COLLECTION_LIMITS }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "before": "671255cdd84a11564f25f8d610f2f1d26d380ff97ff2aa8e6ee37cd1fc881765",
+  "after": "35b903eb676acaa53b13a6575dfb501ca63bb61525fd560305d0da871a735195",
+  "delta": "831ba3398f5f2d7228e4f2922236c56747989abaf7877c1eaf4bc23e040ad9dc",
+  "allowedChanges": [
+    "hourly/remote-recognition-images.mjs",
+    "hourly/remote-recognition-pool.mjs",
+    "hourly/remote-recognition-pool.test.mjs",
+    "hourly/remote-recognition-worker.mjs",
+    "recognition-release-manifest.json",
+    "recognition/runtime.mjs"
+  ],
+  "executionPolicy": "idle-host-recognition-image-partitions-v1",
+  "formalIntegrationImplemented": true,
+  "formalDeployed": false
+}
