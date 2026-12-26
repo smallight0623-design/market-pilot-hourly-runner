@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "before": "bb2161369e8b012328a8fa94b0ebefe64fb956e0c1dce8d33db928851ba787f9",
+  "after": "671255cdd84a11564f25f8d610f2f1d26d380ff97ff2aa8e6ee37cd1fc881765",
+  "delta": "18fdd137e96bf50f5eb9d53b3e11eba4976af6b51f7a6e1c7ef4b5649051e53b",
+  "allowedChanges": [
+    "recognition-release-manifest.json",
+    "recognition/skin-core/hybrid.py",
+    "recognition/skin-core/portrait_regions.py",
+    "recognition/skin-core/test_portrait_regions.py"
+  ],
+  "executionPolicy": "bounded-same-run-shop-scan-resume-v1",
+  "formalIntegrationImplemented": true,
+  "formalDeployed": false
+}
