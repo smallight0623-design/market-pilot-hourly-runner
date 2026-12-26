@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "before": "b02169a66c49b58547c4cfe5fca80de593b23855b7c1ed52779ca96962651bcd",
+  "after": "bb2161369e8b012328a8fa94b0ebefe64fb956e0c1dce8d33db928851ba787f9",
+  "delta": "fae9958538f9151c99694c28cb9760121c8dc31fad530bd474cac8917f32ad72",
+  "allowedChanges": [
+    "hourly/account-image-scope.mjs",
+    "hourly/account-image-scope.test.mjs",
+    "hourly/half-hour-analysis.test.mjs",
+    "hourly/live.mjs",
+    "hourly/runner.mjs",
+    "hourly/work-queue.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "executionPolicy": "verified-distinct-image-account-scope-v1",
+  "formalIntegrationImplemented": true,
+  "formalDeployed": false
+}
