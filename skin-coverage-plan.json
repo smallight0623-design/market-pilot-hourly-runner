@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "before": "498eb717346bdd6a5ea9e849ea68171db9dd71a7549a9552decc70ff54d712d2",
+  "after": "f053e0933142ee3291ab3a36b5004fa9fecc6951476f99275198e867d8f93c36",
+  "delta": "ad1042b6a411973f5bdcd7983c9a277da5ac4601bbed554eca2aa32be15eaab5",
+  "allowedChanges": [
+    "recognition-release-manifest.json",
+    "recognition/adopted.py",
+    "recognition/runtime.mjs",
+    "recognition/skin-core/adaptive_gate.py",
+    "recognition/skin-core/hybrid.py",
+    "recognition/skin-core/matcher.py",
+    "recognition/skin-core/showcase.py",
+    "recognition/skin-core/test_showcase_dense.py",
+    "visual-pattern/confidence.mjs",
+    "visual-pattern/confidence.test.mjs"
+  ],
+  "executionPolicy": "verified-showcase-and-dense-art-v1",
+  "formalIntegrationImplemented": true,
+  "formalDeployed": false
+}
