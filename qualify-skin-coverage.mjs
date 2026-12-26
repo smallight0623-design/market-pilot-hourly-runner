@@ -8,6 +8,7 @@ import {runAdoptedRecognition, resumableRecognition} from './app/recognition/run
 import {validateRemoteWorkerReport} from './app/hourly/remote-recognition-worker.mjs';
 import {fixedAssetContext} from './app/recognition/fixed-proof.mjs';
 import {adoptedPatternReport} from './app/recognition/authority.mjs';
+import {applyPatternSkinAuthority} from './app/cloud-state/pattern-authority.mjs';
 import {mergePossibleResources} from './app/resource-library/possible-resources.mjs';
 
 const e = process.env;
@@ -60,8 +61,9 @@ try {
  const newMatches=report.images[0].skins.matches.filter(m=>spec.add.includes(m.libraryId));
  assert(newMatches.every(m=>m.route===spec.route),'wrong_recovery_route');
  const pattern=adoptedPatternReport(report,library);
- const rendered=mergePossibleResources({visualPattern:pattern,cardView:{}},
-  {game:library.game,title:'',detail:{description:''},hourlyImages:images},library,{separateSellerResources:true});
+ const row={game:library.game,title:'',detail:{description:''},hourlyImages:images,contentHash:spec.hash};
+ const authority=applyPatternSkinAuthority({cardView:{}},row,library,{report:pattern});
+ const rendered=mergePossibleResources(authority,row,library,{separateSellerResources:true});
  const displayed=rendered.possibleResourceReview.resources;
  for(const id of spec.add) assert(displayed.some(row=>row.libraryId===id&&row.evidence.some(e=>
   e.source==='image'&&e.ownership==='image_holding_unverified')),'verified_skin_missing_from_card_resources');
