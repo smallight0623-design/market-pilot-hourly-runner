@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "before": "52ba5a66c35aa69ea8edbf18b2ec8fdf2b102c3e1b77b44645d35de6d8beffdc",
+  "after": "b02169a66c49b58547c4cfe5fca80de593b23855b7c1ed52779ca96962651bcd",
+  "delta": "23bf651e6f4a651a40a9695540a7b062677663ff00e2d55b916419a2e57630bf",
+  "allowedChanges": [
+    "hourly/half-hour-analysis.test.mjs",
+    "hourly/remote-recognition-pool.mjs",
+    "hourly/remote-recognition-pool.test.mjs",
+    "hourly/runner.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "executionPolicy": "overlapped-recognition-and-publication-v1",
+  "formalIntegrationImplemented": true,
+  "formalDeployed": false
+}
