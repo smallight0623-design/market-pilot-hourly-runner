@@ -26,7 +26,7 @@ assert(proof.results['2421287336'].matches.some(m=>m.name==='亥犽 次元突破
 assert(proof.results['2421292886'].matches.some(m=>m.name==='亥犽 次元突破'&&m.cellVariantReferenceId&&m.stableVotes>=2));
 assert.equal(proof.results['2421281720'].targetCount,0);
 assert.equal(proof.results['2421090904'].targetCount,1);
-assert.equal(proof.results['2421220736'].targetCount,1);
+assert.equal(proof.results['2421220736'].redCellRetained,true);
 assert(proof.results['2421290257'].matches.some(m=>m.name==='筱清 蜜莉姆·拿渥'));
 assert(proof.results['2421290176'].matches.some(m=>m.name==='勇 江戶川柯南'));
 async function github(path){

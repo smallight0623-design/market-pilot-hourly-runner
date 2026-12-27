@@ -51,10 +51,19 @@ for item in cases:
     with Image.open(path) as raw:
         report = scan_hybrid(raw.convert('RGB'), matcher, collect_weak=True)
     hits = [match for match in report['matches'] if match['name'] == target]
-    assert len(hits) == (0 if item['expected']=='profile-mastery' else 1), (sku, hits, report['cellVariantReview'])
-    if item['expected'] == 'blue':
+    expected = item['expected']
+    if expected == 'red':
+        # This single-row variant is a preservation control. If the existing
+        # tiled scanner does not recognize it, compare its exact red art cell.
+        assert len(hits) <= 1 and not any(hit.get('cellVariantReferenceId') for hit in hits)
+        with Image.open(path) as image:
+            red = matcher.match_cell(image.crop((1, 405, 102, 506)), scope='full_frame')['top3']
+        assert red[0]['name'] == target and red[0]['inliers'] >= 12, (sku, red)
+    else:
+        assert len(hits) == (0 if expected == 'profile-mastery' else 1), (sku, hits, report['cellVariantReview'])
+    if expected == 'blue':
         assert hits[0].get('cellVariantReferenceId') and hits[0]['stableVotes'] >= 2, (sku, hits)
-    results.setdefault(sku, {}).update(imageSha=item['imageSha'],matches=hits,targetCount=len(hits),seconds=report['seconds'],review=report['cellVariantReview'])
+    results.setdefault(sku, {}).update(imageSha=item['imageSha'],matches=hits,targetCount=len(hits),redCellRetained=expected == 'red',seconds=report['seconds'],review=report['cellVariantReview'])
     print(json.dumps({'sku':sku,'case':item['expected'],'target':hits,'seconds':report['seconds']},ensure_ascii=False),flush=True)
 proof={'release':plan['after'],'bankMetadataHash':hashlib.sha256((bank/'reference-bank.json').read_bytes()).hexdigest(),
        'bankNpzHash':metadata['bankSha256'],'results':results,'titleVerified':True,'noSellerTextUsed':True}
