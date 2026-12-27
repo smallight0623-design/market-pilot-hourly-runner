@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "before": "35b903eb676acaa53b13a6575dfb501ca63bb61525fd560305d0da871a735195",
+  "after": "4149efbf86446f990e3abaee371b81407cf74b8257e1738fcffe0525caf61490",
+  "delta": "e49d82a63ab245ad5defc745c211396dbd6ad9faface8aecabeb9836de54d510",
+  "allowedChanges": [
+    "cloud-state/analysis-contract.mjs",
+    "hourly/item-isolation.test.mjs",
+    "recognition-release-manifest.json"
+  ],
+  "executionPolicy": "shorten-account-card-name-before-validation-v1",
+  "formalIntegrationImplemented": true,
+  "formalDeployed": false
+}
