@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "before": "4149efbf86446f990e3abaee371b81407cf74b8257e1738fcffe0525caf61490",
+  "after": "0b762109e737199ade5d78d2f8d12d7f4c64a6194f7f215619828351eecb111f",
+  "delta": "c26adb98aeeca6168f0aa95c008f0467acc5fb1bb36d6f65e969e3ce1de8a299",
+  "allowedChanges": [
+    "recognition-release-manifest.json",
+    "recognition/skin-core/anchored_rows.py",
+    "recognition/skin-core/hybrid.py",
+    "recognition/skin-core/listing_regions.py",
+    "resource-library/possible-resources.mjs",
+    "resource-library/possible-resources.test.mjs"
+  ],
+  "executionPolicy": "verified-listing-regions-v1",
+  "formalIntegrationImplemented": true,
+  "formalDeployed": false,
+  "samples": [
+    {
+      "id": "2421290257",
+      "imageSha": "1e24502d212d4d6f474d53547ad6ca40077bc9fd7ca6bd718090af2050c4096a",
+      "checkpoint": "7601fb680c8d1eba2b82cef8a6a102b4b3101a4b88264d05da6897a2ba7ac680",
+      "contentHash": "78eeb187645bd64143a6273609d2c93dd9e430b728e2acefe3c9aa02934e17ac",
+      "messageId": "1586597916284293265",
+      "channelId": "1564230614482427995"
+    },
+    {
+      "id": "2421292950",
+      "imageSha": "0a19a58d9ea13fbf701d64ff1892596d149192a87b8b1fbb8c3c7d752d815d37",
+      "checkpoint": "ddd8f7ed17a64cb051cb63a0cd513d554faa60e88549e6cbed8a0ac8fc34e1e6",
+      "contentHash": "36c9ed80ea5ab43df2dba66c0b363752b744595ae689aac26db7a1c5b3a3ea1d",
+      "messageId": "1586650979661647904",
+      "channelId": "1564230614482427995"
+    },
+    {
+      "id": "2421287336",
+      "imageSha": "fcf44d7bb3e7a3c29591a88b249203f52229f0690b12822a16dd72dfa7bc45a2",
+      "checkpoint": "2d03da84530536d516e46a4f99b755835b0ad667182c80e9a25d60f7473ab444",
+      "contentHash": "825ed744462effeb12a55c7eeaad6be52d9ce5e6ec71649b87c3b6505ae34dad",
+      "messageId": "1586455461522055191",
+      "channelId": "1564924827238932582"
+    },
+    {
+      "id": "2421290176",
+      "imageSha": "bd0ef1f983417d08e52d124e9e8d25a3c4649082a4146457f8d651457effedf4",
+      "checkpoint": "dedf3dba764cbb8588fc648ce9e4c957db71d2ebc0328d1bb559b9133a825ede",
+      "contentHash": "d61f1298b7288b0624a445537caba222a767a5a417cc67719b2522a68abc129e",
+      "messageId": "1586589109332217988",
+      "channelId": "1564924827238932582"
+    }
+  ],
+  "controls": [
+    {
+      "id": "negative-0",
+      "imageSha": "60f8c5dd6d9665c688e26ec8d080f1d477f3d71f71c0df6411453b20bc209cb3"
+    },
+    {
+      "id": "negative-1",
+      "imageSha": "91fc974d746357ed0eeba27f60ce808c76d34c9d3ba68d1ed30dce34c3d7fc3a"
+    }
+  ]
+}
