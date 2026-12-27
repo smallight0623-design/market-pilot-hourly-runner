@@ -1,8 +1,8 @@
 {
   "version": 1,
   "before": "0b762109e737199ade5d78d2f8d12d7f4c64a6194f7f215619828351eecb111f",
-  "after": "6044e84900d9b556f33037fa12cdc4a491a90b8f24a39ea804e093376838a812",
-  "delta": "fe52d8939c3fbedbb8ba113b2af36a835a3a84793a86c612db8eb3f5f6e07391",
+  "after": "11ab9766feada320331b485ee690260fb243fdd276b3c7e0fc3d802513e7687f",
+  "delta": "7b983c2784358f23881808c6b4b9f607d014d5f2ec5cf9211cd90373d31fb9f2",
   "allowedChanges": [
     "recognition-release-manifest.json",
     "recognition/adopted.py",
