@@ -1,12 +1,13 @@
 {
   "version": 1,
   "before": "81332d46cb72bbf71305b4bf27aec8c1f41adce99a95f41f279dec82b7e58549",
-  "after": "75f30887001834796f5821c766eab7aa25584084cb07e7df756d846927f4f36a",
-  "delta": "34f99930a952b3237e901839dd2df94d21bb1a4c84dceb6c43f977240c23bc3a",
+  "after": "748c576061e18374b26459c5f150aeb552c7ed6b80d9f4d161c20c021a840da3",
+  "delta": "d2f33cca1befacc59608ae1c057fe13cfb7c0b57951a1da9f8e95858f7bde648",
   "allowedChanges": [
     "recognition-release-manifest.json",
     "recognition/adopted.py",
-    "recognition/skin-core/dense_art_review.py"
+    "recognition/skin-core/dense_art_review.py",
+    "recognition/skin-core/test_adopted_review_resume.py"
   ],
   "executionPolicy": "verified-dense-multiscale-v1",
   "formalIntegrationImplemented": true,
