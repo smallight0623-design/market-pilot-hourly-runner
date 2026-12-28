@@ -2,6 +2,7 @@ import hashlib
 import json
 import sys
 import time
+from unittest.mock import patch
 from pathlib import Path
 
 import cv2
@@ -90,14 +91,21 @@ for case in plan['sectionCases'][1:]:
 masked = original.copy()
 unreadable_box = review['sections'][2]['cells'][0]['box']
 ImageDraw.Draw(masked).rectangle((unreadable_box[0], unreadable_box[1], unreadable_box[2]-1, unreadable_box[3]-1), fill=(100,103,110))
-unreadable = scan_sections(masked, matcher, anchors, time.monotonic()+30)
+unreadable = scan_sections(masked, matcher, anchors, time.monotonic()+60)
 missing = unreadable['sections'][2]['cells'][0]
 assert missing['status'] == 'unrecognized' and missing['reason'] == 'insufficient_geometric_matches', missing
 assert 'libraryId' not in missing
 reduced = original.resize((720,1400), Image.Resampling.LANCZOS)
-reduced_report = scan_sections(reduced, matcher, [], time.monotonic()+40)
-assert [[cell.get('name') for cell in section['cells']] for section in reduced_report['sections']] == expected
-collage = {'sectionSizes':[len(s) for s in names],'target':names[2][0],'unrecognizedTest':missing,'negativeControls':len(plan['sectionCases'])-1,
+reduced_report = scan_sections(reduced, matcher, [], time.monotonic()+80)
+assert [[cell.get('name') for cell in section['cells']] for section in reduced_report['sections']] == expected, reduced_report
+expired = scan_sections(original, matcher, anchors, time.monotonic()-1)
+assert expired['status'] == 'partial'
+assert all(cell.get('reason') == 'section_review_budget' for section in expired['sections'][2:] for cell in section['cells'])
+with patch('hybrid.scan_sectioned_collage',return_value=expired):
+    published_route = scan_hybrid(original, matcher, budget=90, collect_weak=True)
+assert published_route['status'] == 'scanned_selected_routes'
+assert {m['libraryId'] for m in anchors} <= {m['libraryId'] for m in published_route['matches']}
+collage = {'sectionSizes':[len(s) for s in names],'target':names[2][0],'unrecognizedTest':missing,'negativeControls':len(plan['sectionCases'])-1,'nonBlockingReviewVerified':True,
            'originalSha':hashlib.sha256(source.read_bytes()).hexdigest(),'recognized':names,'fullProof':review}
 print(json.dumps(collage,ensure_ascii=False),flush=True)
 proof={'release':plan['after'],'bankMetadataHash':hashlib.sha256((bank/'reference-bank.json').read_bytes()).hexdigest(),

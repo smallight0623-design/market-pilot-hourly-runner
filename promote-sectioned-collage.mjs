@@ -26,6 +26,7 @@ assert.deepEqual(proof.collage.sectionSizes,[2,1,3,1]);
 assert.equal(proof.collage.target,'牛魔王 奔雷神使');
 assert.equal(proof.collage.unrecognizedTest.reason,'insufficient_geometric_matches');
 assert.equal(proof.collage.negativeControls,3);
+assert.equal(proof.collage.nonBlockingReviewVerified,true);
 assert(proof.results['2421287336'].matches.some(m=>m.name==='亥犽 次元突破'&&m.cellVariantReferenceId&&m.stableVotes>=2));
 assert(proof.results['2421292886'].matches.some(m=>m.name==='亥犽 次元突破'&&m.cellVariantReferenceId&&m.stableVotes>=2));
 assert.equal(proof.results['2421281720'].targetCount,0);
