@@ -10,7 +10,7 @@ import {adoptedPatternReport} from './app/recognition/authority.mjs';
 const env=process.env,id='2421307218',release='748c576061e18374b26459c5f150aeb552c7ed6b80d9f4d161c20c021a840da3';
 const imageSha='a2c9139da1f08038f29e5b8d140a3f8c22a6d83d5f06e9be460b1bb098ce92f4';
 assert.equal(digest(await fs.readFile('hourly-package.zip')),release);
-const t=new R2Transport({endpoint:env.R2_ENDPOINT,bucket:'market-pilot-state-trial',prefix:'i015-trial/hourly-live-v1',accessKeyId:env.R2_ACCESS_KEY_ID,secretAccessKey:env.R2_SECRET_ACCESS_KEY});
+const t=new R2Transport({endpoint:env.R2_ENDPOINT,bucket:'market-pilot-state-trial',prefix:'i015-trial/hourly-live-v1',accessKeyId:env.R2_ACCESS_KEY_ID,secretAccessKey:env.R2_SECRET_ACCESS_KEY},{maxRequests:500});
 try {
  const version=(await readVersion({get:(k,m)=>t.getConfig(k,m)},{expectedReleaseHash:release})).version,library=version.documents.library;
  await installCatalogBank(library,{get:(k,m)=>t.getCatalog(k,m)});
