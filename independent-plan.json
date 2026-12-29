@@ -1,12 +1,14 @@
 {
   "version": 1,
   "before": "748c576061e18374b26459c5f150aeb552c7ed6b80d9f4d161c20c021a840da3",
-  "after": "ca9474cc52db06cc298eb291987c2555f99067c0963d062eac31bd931f1b79c4",
-  "delta": "253e7d96a1078572f751644aea45a0f36e08d26817b6201579fbb3a68840b362",
+  "after": "74181ca3bd0de17e1589baff515916b419f1d946e7748b20c6086a89c34677dd",
+  "delta": "1dc6302516d1c94023e998b9318f244406b971fc3c2963e251be822229e308af",
   "allowedChanges": [
     "hourly/delivery-recovery.mjs",
     "hourly/half-hour-analysis.test.mjs",
     "hourly/live.mjs",
+    "hourly/local-source.mjs",
+    "hourly/local-source.test.mjs",
     "hourly/published-archive.mjs",
     "hourly/recognition-checkpoint.mjs",
     "hourly/recognition-checkpoint.test.mjs",
