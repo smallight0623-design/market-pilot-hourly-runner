@@ -1,0 +1,74 @@
+name: Replay saved 8591 listing 2421307218
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Materialize and verify the exact candidate
+        run: |
+          APPROVED_PACKAGE_SHA=$(node -p "require('./multiscale-plan.json').after") node bootstrap.mjs
+          python extract-roundtrip-package.py
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            app/recognition/requirements-linux.txt
+      - name: Identify exact CPU runtime cache
+        id: cpu_runtime
+        run: echo "python=$(python -c 'import sys; print(sys.version.split()[0])')" >> "$GITHUB_OUTPUT"
+      - name: Restore exact pinned CPU runtime
+        id: cpu_runtime_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .recognition-venv
+          key: cpu-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.cpu_runtime.outputs.python }}-${{ hashFiles('app/recognition/requirements-linux.txt', 'recognition-runtime-verify.py') }}-torch215cpu-tv0292cpu
+      - name: Install accepted CPU recognition runtime
+        if: steps.cpu_runtime_cache.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .recognition-venv
+          .recognition-venv/bin/python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu > "$RUNNER_TEMP/torch-install.log" 2>&1
+          .recognition-venv/bin/python -m pip install -r app/recognition/requirements-linux.txt > "$RUNNER_TEMP/pattern-install.log" 2>&1
+      - name: Verify cached runtime and activate original pinned interpreter
+        run: |
+          .recognition-venv/bin/python recognition-runtime-verify.py
+          echo "$GITHUB_WORKSPACE/.recognition-venv/bin" >> "$GITHUB_PATH"
+        env:
+          EXPECTED_PYTHON_VERSION: ${{ steps.cpu_runtime.outputs.python }}
+      - name: Save verified exact CPU runtime
+        if: steps.cpu_runtime_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .recognition-venv
+          key: cpu-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.cpu_runtime.outputs.python }}-${{ hashFiles('app/recognition/requirements-linux.txt', 'recognition-runtime-verify.py') }}-torch215cpu-tv0292cpu
+      - name: Prepare verified optional local recognition assets
+        run: APPROVED_PACKAGE_SHA=$(node -p "require('./multiscale-plan.json').after") node bootstrap-recognition.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - run: node replay-2421307218.mjs
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+          OMP_NUM_THREADS: '2'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: replay-2421307218
+          path: proof/
+          retention-days: 7

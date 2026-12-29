@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {R2Transport} from './app/cloud-state/r2-transport.mjs';
+import {ObjectSnapshotStore} from './app/cloud-state/object-store.mjs';
+import {digest} from './app/cloud-state/storage.mjs';
+import {readVersion} from './app/configuration/versions.mjs';
+import {installCatalogBank} from './app/catalog/runtime.mjs';
+import {runAdoptedRecognition} from './app/recognition/runtime.mjs';
+import {adoptedPatternReport} from './app/recognition/authority.mjs';
+const env=process.env,id='2421307218',release='748c576061e18374b26459c5f150aeb552c7ed6b80d9f4d161c20c021a840da3';
+const imageSha='a2c9139da1f08038f29e5b8d140a3f8c22a6d83d5f06e9be460b1bb098ce92f4';
+assert.equal(digest(await fs.readFile('hourly-package.zip')),release);
+const t=new R2Transport({endpoint:env.R2_ENDPOINT,bucket:'market-pilot-state-trial',prefix:'i015-trial/hourly-live-v1',accessKeyId:env.R2_ACCESS_KEY_ID,secretAccessKey:env.R2_SECRET_ACCESS_KEY});
+try {
+ const version=(await readVersion({get:(k,m)=>t.getConfig(k,m)},{expectedReleaseHash:release})).version,library=version.documents.library;
+ await installCatalogBank(library,{get:(k,m)=>t.getCatalog(k,m)});
+ const m=library.catalog.featureBank;
+ const meta=JSON.parse(await fs.readFile('app/visual-pattern/engine/reference-bank.json'));
+ const skinBank={version:1,metadataHash:m.metadataHash,npzHash:m.npzHash,fingerprint:m.fingerprint,referenceCount:meta.referenceCount};
+ const store=new ObjectSnapshotStore(t);
+ const s=(await store.read()).data.metadata.hourly,row=s.records[id];
+ assert.equal(row.contentHash,'c5b861dbe8339b365c4fc5309443aae25d230dacabecfc55b8e3ee850fc077b3');
+ assert.equal(row.messageId,'1587089716652806286');
+ assert.deepEqual(row.hourlyImages.map(i=>i.sha256),[imageSha]);
+ const bytes=await store.getBlob(imageSha,{fresh:true});
+ assert.equal(digest(bytes),imageSha);
+ const report=await runAdoptedRecognition([{bytes}],{productId:id,skinBank,maxSeconds:430,readProfileStatistics:false});
+ const before=new Set(row.analysis.visualPattern.images.flatMap(i=>i.matches??[]).map(m=>m.libraryId));
+ const additions=adoptedPatternReport(report,library).images.flatMap(i=>i.matches).filter(m=>!before.has(m.libraryId));
+ await fs.mkdir('proof',{recursive:true});
+ await fs.writeFile('proof/replay.json',JSON.stringify({id,release,imageSha,documentHash:version.documentHash,report,additions}));
+ console.log(JSON.stringify({id,complete:report.complete,timedOut:report.timedOut,images:report.images.map(i=>({status:i.status,route:i.skins?.decision,coverage:i.skins?.fixedReview?.coverageComplete,dense:i.skins?.denseArtReview?.assetStatus,count:i.skins?.matches?.length})),additions:additions.map(h=>[h.name,h.route,h.inliers,h.box])}));
+}finally{t.close();}
