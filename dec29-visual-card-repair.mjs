@@ -7,7 +7,10 @@ import {readVersion} from './app/configuration/versions.mjs';
 import {applyRunConfig} from './app/configuration/runner-config.mjs';
 import {assertCorrected,assertQuiescent,repairAction} from './fixed-card-repair-policy.mjs';
 
-const env=process.env,plan=JSON.parse(await fs.readFile('dec29-visual-card-repair-plan.json'));
+const env=process.env,star=env.REPAIR_PLAN==='star';
+assert(star||env.REPAIR_PLAN===undefined);
+const plan=JSON.parse(await fs.readFile(star?'dec29-star-card-repair-plan.json':'dec29-visual-card-repair-plan.json'));
+const proofName=star?'dec29-star-card-repair.yml':'dec29-visual-card-repair.yml';
 const preview=env.REPAIR_MODE==='preview';
 assert(preview||env.REPAIR_MODE==='apply');
 assert.equal(env.GITHUB_REPOSITORY,'smallight0623-design/market-pilot-hourly-runner');
@@ -23,7 +26,7 @@ if(!preview){
  assert.equal((await github('/actions/workflows/hourly-push.yml')).state,'disabled_manually');
  for(const w of ['hourly-push.yml','facebook-resume.yml'])assert((await github('/actions/workflows/'+w+'/runs?per_page=50')).workflow_runs.every(r=>r.status==='completed'),'active_run');
  const prior=await github('/actions/runs/'+env.PREVIEW_RUN);
- assert.equal(prior.path,'.github/workflows/dec29-visual-card-repair.yml');
+ assert.equal(prior.path,'.github/workflows/'+proofName);
  assert.equal(prior.conclusion,'success');
  assert.equal(prior.head_sha,env.GITHUB_SHA);
 }
@@ -31,6 +34,7 @@ const t=new R2Transport({endpoint:env.R2_ENDPOINT,bucket:'market-pilot-state-tri
 const store=new ObjectSnapshotStore(t,{compressSnapshots:true,cacheSnapshots:true,reuseOwnedSegments:true,maxBlobCacheBytes:16*1024*1024});
 const cs={get:(k,m)=>t.getConfig(k,m),putIf:(k,b,c)=>t.putConfig(k,b,c)};
 const receipts=[];
+const approved=star&&!preview?JSON.parse(await fs.readFile('preview/dec29-visual-card-repair-receipts.json')):null;
 try {
  const config=await readVersion(cs,{expectedReleaseHash:plan.release}),docHash=config.version.documentHash;
  const library=config.version.documents.library;
@@ -130,6 +134,17 @@ try {
     const estimate=calculatePricing(buildPricingInventory(row),pricing);
     prices={beforeEstimate:oldNumbers[0],beforeBuy:oldNumbers[1],estimate:estimate.estimateTwd,buy:estimate.buyTwd};
     assert(Object.values(prices).every(Number.isSafeInteger),'price_evidence_invalid');
+    if(star){
+     const rule=config.version.documents.tiers.skinRules.find(r=>r.name===sample.hit.name);
+     const tier=config.version.documents.tiers.tiers.find(r=>r.id===rule?.tier);
+     assert.equal(tier?.id,'unclassified');assert.equal(tier.unitTwd,0);
+     assert(estimate.missing.some(x=>x.name===sample.hit.name&&x.kind==='unpriced_resource'));
+    }
+    if(approved){
+     const a=approved.find(r=>r.id===id&&r.status==='preview_verified');
+     assert.equal(a?.planHash,planHash);assert.deepEqual(a.prices,prices);
+     assert.equal(a.messageId,old.messageId);assert.equal(a.channelId,old.discordChannelId);
+    }
     if(preview){
      card=compactCard(row,{askAi:false});
      assert.deepEqual(numbers(priceFields(card)),[prices.estimate,prices.buy]);

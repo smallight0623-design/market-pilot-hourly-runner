@@ -1,0 +1,38 @@
+{
+  "release": "4274653e7748f4c674015590bcc4760a9d9e870134ce14a95d77e9f70b674a5f",
+  "documentHash": "74b8d4ca6a1295f1c0f25f9ae05a7283a59bd4842529e16cf4d8c59e6ad66971",
+  "samples": [
+    {
+      "id": "2421310379",
+      "messageId": "1587164053485265058",
+      "channelId": "1564924827238932582",
+      "checkpoint": "f7f4db9342ba341c808c0949a92a2572d6740dd29ce910c3c3ae595d6f011f20",
+      "imageIndex": 1,
+      "imageSha": "1b4ac77caaf2b2182e1d1196a689d42f86275796538bb5d5258659b993c92473",
+      "allImages": [
+        "1b4ac77caaf2b2182e1d1196a689d42f86275796538bb5d5258659b993c92473",
+        "8a576446a41d2d7f04540790da617b3b6392714ce677207ce240dddf2da14965"
+      ],
+      "askingPrice": 5319,
+      "title": "【Garena帳有綁定、絕世傳說、V4、29英、40造】 星葵絕世全服簡  葉納月落 亥犽朔月",
+      "hit": {
+        "libraryId": "intake-0b4d9662a5f49a70d4bf822f",
+        "name": "星葵 霓光爭霸",
+        "box": [
+          498,
+          0,
+          718,
+          220
+        ],
+        "inliers": 106,
+        "geometry": {
+          "lead": 96,
+          "queryCoverage": 0.8131,
+          "referenceCoverage": 0.6871,
+          "pairs": 108
+        },
+        "similarity": 0.94517
+      }
+    }
+  ]
+}
