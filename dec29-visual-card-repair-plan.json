@@ -1,0 +1,89 @@
+{
+  "release": "74181ca3bd0de17e1589baff515916b419f1d946e7748b20c6086a89c34677dd",
+  "documentHash": "18b0b5318a514f801766d3f11646161b66232d3b22f9c0883bed448e007ccffd",
+  "samples": [
+    {
+      "id": "2421310309",
+      "messageId": "1587164077216768167",
+      "channelId": "1564924827238932582",
+      "checkpoint": "b31ee34308e38ff5e010617d812ebce468f2ed9bf1258b912141b44842977a5a",
+      "imageIndex": 1,
+      "imageSha": "a69a58df3083f51201f97a6739b5a084065b2f905484b59260c982bfb5407131",
+      "allImages": [
+        "a69a58df3083f51201f97a6739b5a084065b2f905484b59260c982bfb5407131"
+      ],
+      "askingPrice": 7200,
+      "title": "【Garena帳有綁定、永恆傳說、V9、114英、224造】 全服 典藏 月落 亞絲娜 桐人 涅槃 滅世 趙雲惡魔 呂布鋼鐵 白虎 極光 朔月",
+      "hit": {
+        "libraryId": "intake-243070d86fdb1dec17de174a",
+        "name": "葉娜 月落星沉",
+        "box": [
+          448,
+          0,
+          641,
+          193
+        ],
+        "inliers": 103,
+        "visualId": null,
+        "geometry": {
+          "lead": 93,
+          "queryCoverage": 0.5954,
+          "referenceCoverage": 0.8551,
+          "pairs": 106
+        },
+        "similarity": 0.91506
+      }
+    },
+    {
+      "id": "2421310409",
+      "messageId": "1587164101250125867",
+      "channelId": "1564924827238932582",
+      "checkpoint": "fa7bc6db8a15648ad2513c14fd7b19a5ebb412066bb3b2aeb98717b2c63d7f53",
+      "imageIndex": 3,
+      "imageSha": "479ccdf06bf56f38c2858b633e6ddd65bdc758519cf455b3a1f2733759626ae8",
+      "allImages": [
+        "3830e3c3d10c437d7c3a4276ca0ea047040345857d551cb2ea434432631074d6",
+        "e9737abb2c2b834ea5408e02f8c4857f335f77ee13cac95d87234e180fa03c0c",
+        "479ccdf06bf56f38c2858b633e6ddd65bdc758519cf455b3a1f2733759626ae8",
+        "dc122a4d0349c0c223bae2b27c138bb7d0497139cbc890ba0946af61bc773c58",
+        "80835fc60ca2defb728cbac662e3600dde55275c8ff2858fc6fd2081c9f02078",
+        "4a5d946af2300b65761e1f8d6c47ecc559eed4c1664a15017ae16e042c1a1984",
+        "a16c61fb287b863734814fb54af9a74661bf13e58cd87f240c7ac5fc866c23d1",
+        "b8d0ed2684443ab937f5ad67ca92f745607d41b30a3fcdc921c799b4fb1071d3",
+        "f583f7c7eece19e0e0df574a93a7becb1be4d2f3e313bf58dba0ad295a707abc",
+        "7ccfd0a8bebeeb41ad7e8f47ead982f95132156d4715f72f867fe9ae8187141d",
+        "9fb5013647a10edac39b032aa1ba6d4dbf12efd556c903ca23537fb4c0bdf4b9",
+        "979f74def33cd2ac9553b643625809b77939c826373fe824211d5d15852d091e",
+        "fe606fc6eeff9ffe216aa593be84fc034da6c599b282e4b1d459e10227af55b9",
+        "821ba3d50c2dde181e7bbbac85ff567eb7b7010152a2e5617be4d8b7f2543f93",
+        "187412cd6c14624337157c669b574f2510c133154dca1f0b1a7d51d76749fc57",
+        "708d4464c23b55417e7f538e1bdada61671432ca5764b8cee4d2cfa7e7ea87c2",
+        "187b3acbeec77c9ccba11540dac57303fe7a61055e8325025b38e875f9e597f0",
+        "76a0c16c8230362fff4de020ec3e82474aad6c05f4a5616357a780413f595a95",
+        "f90159c7b6a17a0ce987307aa05f101eff07c82b1a3d262b400f54f8d066b385",
+        "294ee4a9a27eeb47a51559d80b28b4a908977f21aeac1fa4171e6acfb8ebb89d"
+      ],
+      "askingPrice": 8510,
+      "title": "【Garena帳有綁定、絕世傳說、V7、103英、209造】 歷史絕世 10印記 微高勝 綺羅拓冥紅標\n手機信箱可協助換綁",
+      "hit": {
+        "libraryId": "aov-skin-2be45398a477268b",
+        "name": "亥犽 怪盜基德",
+        "box": [
+          335,
+          65,
+          391,
+          120
+        ],
+        "inliers": 24,
+        "visualId": null,
+        "geometry": {
+          "lead": 24,
+          "queryCoverage": 0.5376,
+          "referenceCoverage": 0.1302,
+          "pairs": 24
+        },
+        "similarity": 0.79649
+      }
+    }
+  ]
+}
