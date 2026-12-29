@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "before": "74181ca3bd0de17e1589baff515916b419f1d946e7748b20c6086a89c34677dd",
+  "after": "4274653e7748f4c674015590bcc4760a9d9e870134ce14a95d77e9f70b674a5f",
+  "delta": "0a40098e66559da64ef7cfb171a8c051341d281f9544c7c9637b72d20ab8e285",
+  "allowedChanges": [
+    "recognition-release-manifest.json",
+    "recognition/adopted.py",
+    "recognition/skin-core/dense_art_review.py",
+    "recognition/skin-core/screen_context.py",
+    "recognition/skin-core/test_screen_context.py"
+  ],
+  "executionPolicy": "star-catalog-compatibility-v1",
+  "formalIntegrationImplemented": true,
+  "formalDeployed": false,
+  "samples": [
+    {
+      "id": "2421290257",
+      "imageSha": "1e24502d212d4d6f474d53547ad6ca40077bc9fd7ca6bd718090af2050c4096a",
+      "checkpoint": "7601fb680c8d1eba2b82cef8a6a102b4b3101a4b88264d05da6897a2ba7ac680",
+      "contentHash": "78eeb187645bd64143a6273609d2c93dd9e430b728e2acefe3c9aa02934e17ac",
+      "messageId": "1586597916284293265",
+      "channelId": "1564230614482427995"
+    },
+    {
+      "id": "2421292950",
+      "imageSha": "0a19a58d9ea13fbf701d64ff1892596d149192a87b8b1fbb8c3c7d752d815d37",
+      "checkpoint": "ddd8f7ed17a64cb051cb63a0cd513d554faa60e88549e6cbed8a0ac8fc34e1e6",
+      "contentHash": "36c9ed80ea5ab43df2dba66c0b363752b744595ae689aac26db7a1c5b3a3ea1d",
+      "messageId": "1586650979661647904",
+      "channelId": "1564230614482427995"
+    },
+    {
+      "id": "2421287336",
+      "imageSha": "fcf44d7bb3e7a3c29591a88b249203f52229f0690b12822a16dd72dfa7bc45a2",
+      "checkpoint": "2d03da84530536d516e46a4f99b755835b0ad667182c80e9a25d60f7473ab444",
+      "contentHash": "825ed744462effeb12a55c7eeaad6be52d9ce5e6ec71649b87c3b6505ae34dad",
+      "messageId": "1586455461522055191",
+      "channelId": "1564924827238932582"
+    },
+    {
+      "id": "2421290176",
+      "imageSha": "bd0ef1f983417d08e52d124e9e8d25a3c4649082a4146457f8d651457effedf4",
+      "checkpoint": "dedf3dba764cbb8588fc648ce9e4c957db71d2ebc0328d1bb559b9133a825ede",
+      "contentHash": "d61f1298b7288b0624a445537caba222a767a5a417cc67719b2522a68abc129e",
+      "messageId": "1586589109332217988",
+      "channelId": "1564924827238932582"
+    }
+  ],
+  "controls": [
+    {
+      "id": "negative-0",
+      "imageSha": "60f8c5dd6d9665c688e26ec8d080f1d477f3d71f71c0df6411453b20bc209cb3"
+    },
+    {
+      "id": "negative-1",
+      "imageSha": "91fc974d746357ed0eeba27f60ce808c76d34c9d3ba68d1ed30dce34c3d7fc3a"
+    }
+  ],
+  "additional": [
+    {
+      "id": "2421292886",
+      "imageSha": "d07bfdb4be2da3708d630762ded7f99e9bec49d008c430cbc9900c2a31c8137c",
+      "expected": "blue"
+    },
+    {
+      "id": "2421090904",
+      "imageSha": "2a6d9cbf2ae12a4d7904aaeb6ef829ad0273b7189db7e42154225041a9549906",
+      "expected": "dual"
+    },
+    {
+      "id": "2421220736",
+      "imageSha": "7876a4fe3d945392817a1a2f6da58423bc149b3e2e70e835fdfc06f37d05cbc9",
+      "expected": "red"
+    },
+    {
+      "id": "2421281720",
+      "imageSha": "5009dc94d59e0f402ce7f1f6fc884c7143987df92e02846be95ce4a944ea282c",
+      "expected": "profile-mastery"
+    }
+  ],
+  "sectionCases": [
+    {
+      "id": "2421300599",
+      "imageSha": "2ae9459e3a758ba02d0e99a0932a9be7c83a994888dfeed9e577a89b3539113d"
+    },
+    {
+      "id": "2421298475",
+      "imageSha": "4d8601ed89e0e4b999ee5acb1ecedde853f3a564515c26f6b7138288ebd48648"
+    },
+    {
+      "id": "2421296751",
+      "imageSha": "1bb7a8b0ad63a4f201afbbd93695c8d171148254dc0775e006ce7eee8fb1e69d"
+    },
+    {
+      "id": "2421293291",
+      "imageSha": "92a874c4378c43b2aeb317fd050d888d99ab06863f5ff8382e29ca890c9e3aca"
+    }
+  ],
+  "sectionCheckpoint": "7bef2acbd09feadf78fbb29ccdac7264c1f0b326c3079fb41bf421054041013b",
+  "denseCases": [
+    {
+      "id": "2421304009",
+      "imageSha": "8fb8287fe7a839c01cfa156579c4c44ed7b78aeb12f0cb5ca78d1e4c6f2289e9"
+    },
+    {
+      "id": "2421303839",
+      "imageSha": "bfe8d30c98d0cb06f76d879345475b6236e7917287a1ff2bc2a6ef0e1d3f83be"
+    }
+  ],
+  "reviewCase": {
+    "id": "2421307218",
+    "imageSha": "a2c9139da1f08038f29e5b8d140a3f8c22a6d83d5f06e9be460b1bb098ce92f4",
+    "contentHash": "c5b861dbe8339b365c4fc5309443aae25d230dacabecfc55b8e3ee850fc077b3",
+    "messageId": "1587089716652806286"
+  },
+  "starBank": {
+    "version": 1,
+    "metadataHash": "c3cef39eb0a9fb7541666da5a539212f86b4b12dd2ef385bfc1decdb7e55a1cc",
+    "npzHash": "38e951cfb18ba5d1968df12bb8901b0d9166e4332f1d027b4f29d1ccf2a6641a",
+    "fingerprint": "08b561198165b12b47c982000dd728c60483991fb8970e54867ffaab5098198f"
+  },
+  "starId": "intake-0b4d9662a5f49a70d4bf822f",
+  "starImageHashes": [
+    "1b4ac77caaf2b2182e1d1196a689d42f86275796538bb5d5258659b993c92473",
+    "8a576446a41d2d7f04540790da617b3b6392714ce677207ce240dddf2da14965"
+  ],
+  "candidateBankBundle": "9dc4db6125ff64b36648e78af0ddb074ea937bc7f260352c54a9eda260ac6031"
+}
