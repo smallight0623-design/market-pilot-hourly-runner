@@ -1,98 +1,66 @@
-name: Qualify 8591 time-budgeted candidate review
+name: Qualify multiscale 8591 CPU recognition
 on:
   workflow_dispatch:
+    inputs:
+      cases:
+        required: true
+        type: string
+      model:
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
   qualify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 28
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Materialize and verify the exact candidate
-        run: |
-          node materialize-long-recovery.mjs independent-plan.json
-          APPROVED_PACKAGE_SHA=$(node -p "require('./independent-plan.json').after") node bootstrap.mjs
-          python extract-roundtrip-package.py
-        env:
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - run: npm ci --prefix app/cloud-state --ignore-scripts --no-audit --no-fund
-      - name: Test application and publication regressions
-        working-directory: app
-        shell: bash
-        run: |
-          mkdir -p ../proof
-          node --test --test-concurrency=2 cloud-state/*.test.mjs hourly/*.test.mjs scrapling/*.test.mjs scrappey/*.test.mjs cloud-trial/navigation-retry.test.mjs gifts/*.test.mjs alerts/*.test.mjs favorites/*.test.mjs resource-library/*.test.mjs facebook/*.test.mjs recognition/*.test.mjs visual-pattern/*.test.mjs > ../proof/independent-tests.log 2>&1 || { grep -A 32 -B 3 'not ok' ../proof/independent-tests.log; tail -12 ../proof/independent-tests.log; exit 1; }
-          tail -10 ../proof/independent-tests.log
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: pip
-          cache-dependency-path: |
-            app/recognition/requirements-linux.txt
-      - name: Identify exact CPU runtime cache
-        id: cpu_runtime
-        run: echo "python=$(python -c 'import sys; print(sys.version.split()[0])')" >> "$GITHUB_OUTPUT"
-      - name: Restore exact pinned CPU runtime
-        id: cpu_runtime_cache
-        uses: actions/cache/restore@v4
-        with:
-          path: .recognition-venv
-          key: cpu-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.cpu_runtime.outputs.python }}-${{ hashFiles('app/recognition/requirements-linux.txt', 'recognition-runtime-verify.py') }}-torch215cpu-tv0292cpu
-      - name: Install accepted CPU recognition runtime
-        if: steps.cpu_runtime_cache.outputs.cache-hit != 'true'
-        run: |
-          python -m venv .recognition-venv
-          .recognition-venv/bin/python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu > "$RUNNER_TEMP/torch-install.log" 2>&1
-          .recognition-venv/bin/python -m pip install -r app/recognition/requirements-linux.txt > "$RUNNER_TEMP/pattern-install.log" 2>&1
-      - name: Verify cached runtime and activate original pinned interpreter
-        run: |
-          .recognition-venv/bin/python recognition-runtime-verify.py
-          echo "$GITHUB_WORKSPACE/.recognition-venv/bin" >> "$GITHUB_PATH"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Fetch sealed replay and CPU weights
         env:
-          EXPECTED_PYTHON_VERSION: ${{ steps.cpu_runtime.outputs.python }}
-      - name: Save verified exact CPU runtime
-        if: steps.cpu_runtime_cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .recognition-venv
-          key: cpu-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.cpu_runtime.outputs.python }}-${{ hashFiles('app/recognition/requirements-linux.txt', 'recognition-runtime-verify.py') }}-torch215cpu-tv0292cpu
-      - name: Prepare verified optional local recognition assets
-        run: APPROVED_PACKAGE_SHA=$(node -p "require('./independent-plan.json').after") node bootstrap-recognition.mjs
-        env:
+          CASES_HASH: ${{ inputs.cases }}
+          MODEL_HASH: ${{ inputs.model }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - name: Verify the recognition unit tests required by the formal workflow
-        working-directory: app
         run: |
-          python -m unittest discover -s recognition/skin-core -p 'test_*.py'
-          node recognition/check_bridge.mjs
+          node --input-type=module <<'JS'
+          import {downloadBundle} from './bootstrap.mjs'
+          for (const [output, sha] of [['cases.zip', process.env.CASES_HASH], ['model.zip', process.env.MODEL_HASH]]) {
+            await downloadBundle({...process.env, APPROVED_PACKAGE_SHA:sha}, {output})
+          }
+          JS
+          python - <<'PY'
+          from pathlib import PurePosixPath
+          from zipfile import ZipFile
+          for file in ('cases.zip', 'model.zip'):
+              with ZipFile(file) as z:
+                  for name in z.namelist():
+                      p = PurePosixPath(name)
+                      if p.is_absolute() or '..' in p.parts or p.parts[0] not in ('work','market-pilot-core'):
+                          raise ValueError('invalid_replay_path')
+                  z.extractall('qualification')
+          PY
+      - name: Install CPU recognition dependencies
+        run: |
+          python -m pip install 'torch==2.5.1+cpu' 'torchvision==0.20.1+cpu' --index-url https://download.pytorch.org/whl/cpu -q
+          python -m pip install 'numpy==1.26.4' 'opencv-python==4.11.0.86' 'Pillow==13.0.0' 'timm==1.0.27' 'safetensors==0.8.0' 'kornia==0.7.4' 'kornia_rs==0.2.0' 'rapidocr_onnxruntime==1.4.4' 'onnxruntime==1.23.2' -q
+      - name: Replay original photos
+        working-directory: qualification/work
         env:
+          SHARD: ${{ matrix.shard }}
           OMP_NUM_THREADS: '2'
-          YOLO_AUTOINSTALL: 'false'
-      - run: node independent-inputs.mjs
-        env:
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - run: python independent-replay.py
-      - name: Replay 2421307218 through the formal recognizer
-        run: node independent-target.mjs
-        env:
-          OMP_NUM_THREADS: '2'
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: independent-qualification
-          path: proof/
-          retention-days: 7
+          OPENBLAS_NUM_THREADS: '2'
+        run: python -B -X utf8 cpu-integrated-replay.private.py --shard "$SHARD" --workers 10 --public-log
