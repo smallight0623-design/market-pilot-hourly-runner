@@ -181,10 +181,13 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
         run: |
-          node bootstrap.mjs
+          node --input-type=module <<'JS'
+          import {downloadBundle} from './bootstrap.mjs'
+          await downloadBundle(process.env,{output:'isolated-replay.zip'})
+          JS
           python - <<'PY'
           import zipfile, pathlib
-          with zipfile.ZipFile('hourly-package.zip') as bundle:
+          with zipfile.ZipFile('isolated-replay.zip') as bundle:
               for name in bundle.namelist():
                   path=pathlib.PurePosixPath(name)
                   if path.is_absolute() or '..' in path.parts or chr(92) in name:
@@ -207,5 +210,6 @@ jobs:
             exit 1
           fi
           grep -E '^\{"shard":' "$RUNNER_TEMP/trial.log"
+
 
 
