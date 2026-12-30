@@ -15,6 +15,10 @@ on:
         required: false
         default: false
         type: boolean
+      formal:
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
 jobs:
@@ -27,6 +31,14 @@ jobs:
       matrix:
         shard: ${{ fromJSON(inputs.continuation_only && '[9]' || '[0,1,2,3,4,5,6,7,8,9]') }}
     steps:
+      - name: Enforce qualification source identity
+        if: inputs.formal
+        env:
+          PACKAGE: ${{ inputs.model }}
+          PHOTOS: ${{ inputs.cases }}
+        run: |
+          test "$PACKAGE" = 'e5dad33441db49525db3e924cd46836c4b79a3f5a4bef9742ee428111d1dbd49'
+          test "$PHOTOS" = '2b8fa949289e3e036609c32c8c86d6b3d6002922056a3ce1c45e616cc1403c00'
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -36,6 +48,7 @@ jobs:
           python-version: '3.12'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Fetch sealed replay and CPU weights
+        if: ${{ !inputs.formal }}
         env:
           CASES_HASH: ${{ inputs.cases }}
           MODEL_HASH: ${{ inputs.model }}
@@ -67,11 +80,12 @@ jobs:
                   z.extractall('qualification')
           PY
       - name: Install CPU recognition dependencies
+        if: ${{ !inputs.formal }}
         run: |
           python -m pip install 'torch==2.5.1+cpu' 'torchvision==0.20.1+cpu' --index-url https://download.pytorch.org/whl/cpu -q
           python -m pip install 'numpy==1.26.4' 'opencv-python==4.11.0.86' 'Pillow==13.0.0' 'timm==1.0.27' 'safetensors==0.8.0' 'kornia==0.7.4' 'kornia_rs==0.2.0' 'rapidocr_onnxruntime==1.4.4' 'onnxruntime==1.23.2' -q
       - name: Replay original photos
-        if: ${{ !inputs.continuation_only }}
+        if: ${{ !inputs.continuation_only && !inputs.formal }}
         working-directory: qualification/work
         env:
           SHARD: ${{ matrix.shard }}
@@ -80,12 +94,12 @@ jobs:
         run: python -B -X utf8 cpu-integrated-replay.private.py --shard "$SHARD" --workers 10 --public-log --continue-review
 
       - name: Verify official discovery from the original photos
-        if: ${{ !cancelled() && matrix.shard == 0 }}
+        if: ${{ !cancelled() && matrix.shard == 0 && !inputs.formal }}
         working-directory: qualification/work
         run: python -B -X utf8 cpu-unknown-gate.private.py
 
       - name: Compare forced continuation against uninterrupted review
-        if: inputs.continuation_only
+        if: inputs.continuation_only && !inputs.formal
         working-directory: qualification/work
         env:
           OMP_NUM_THREADS: '2'
@@ -120,4 +134,78 @@ jobs:
                             'uninterruptedSeconds':full['seconds'],
                             'resumedSeconds':first['seconds']+resumed['seconds']}))
           PY
+
+      - name: Extract sealed CPU candidate
+        if: inputs.formal
+        run: |
+          node bootstrap.mjs
+          python extract-roundtrip-package.py
+        env:
+          APPROVED_PACKAGE_SHA: ${{ inputs.model }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+      - id: python
+        if: inputs.formal
+        run: echo "version=$(python -c 'import sys; print(sys.version.split()[0])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        if: inputs.formal
+        id: runtime
+        with:
+          path: .recognition-venv
+          key: cpu-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.version }}-${{ hashFiles('app/recognition/requirements-linux.txt', 'recognition-runtime-verify.py') }}-torch215cpu-tv0292cpu
+      - if: inputs.formal && steps.runtime.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .recognition-venv
+          .recognition-venv/bin/python -m pip install 'torch==2.15.0+cpu' 'torchvision==0.29.2+cpu' --index-url https://download.pytorch.org/whl/cpu > "$RUNNER_TEMP/torch-install.log" 2>&1
+          .recognition-venv/bin/python -m pip install -r app/recognition/requirements-linux.txt > "$RUNNER_TEMP/pattern-install.log" 2>&1
+      - run: .recognition-venv/bin/python recognition-runtime-verify.py
+        if: inputs.formal
+        env:
+          EXPECTED_PYTHON_VERSION: ${{ steps.python.outputs.version }}
+      - name: Verify fixed recognition assets
+        if: inputs.formal
+        run: node bootstrap-recognition.mjs
+        env:
+          RECOGNITION_ASSETS_REQUIRED: '1'
+          APPROVED_PACKAGE_SHA: ${{ inputs.model }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+
+      - name: Verify isolated catalog and original image package
+        if: inputs.formal
+        env:
+          APPROVED_PACKAGE_SHA: ${{ inputs.cases }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
+        run: |
+          node bootstrap.mjs
+          python - <<'PY'
+          import zipfile, pathlib
+          with zipfile.ZipFile('hourly-package.zip') as bundle:
+              for name in bundle.namelist():
+                  path=pathlib.PurePosixPath(name)
+                  if path.is_absolute() or '..' in path.parts or chr(92) in name:
+                      raise ValueError('invalid_replay_member')
+                  if path.parts[0]=='app' and name not in ('app/visual-pattern/engine/reference-bank.json','app/visual-pattern/engine/reference-bank.npz'):
+                      raise ValueError('application_write_refused')
+              bundle.extractall()
+          PY
+      - name: Check full recognition and sealed card rendering
+        if: inputs.formal
+        env:
+          SHARD: ${{ matrix.shard }}
+          RECOGNITION_PYTHON: ${{ github.workspace }}/.recognition-venv/bin/python
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '2'
+        run: |
+          if ! node cpu-formal-check.private.mjs > "$RUNNER_TEMP/trial.log" 2>&1; then
+            grep -E '^\{"shard":' "$RUNNER_TEMP/trial.log" || true
+            grep -Eo 'adopted_[a-z_]+|incomplete_entrypoint|recognition_gate_failed|ERR_[A-Z_]+|AssertionError|card_visibility|card_conflict|duplicate_reference|candidate_bank_entry|qualification_gate_failed' "$RUNNER_TEMP/trial.log" | head -n 6 || true
+            exit 1
+          fi
+          grep -E '^\{"shard":' "$RUNNER_TEMP/trial.log"
+
 
