@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "before": "d967d96ffc4b4a2d310eae98d568ce9f180b1858d067cf6213b0aa811a507d5f",
-  "after": "8419188cde5f1a280bf05177b8116eec5b30183443375f6dd542f5c12cc17f92",
+  "before": "8419188cde5f1a280bf05177b8116eec5b30183443375f6dd542f5c12cc17f92",
+  "after": "5d000f0c33a23d54c36e1be1a38177c3a1d695bbf0e593f8ef38b0a9dd140830",
   "allowedChanges": [
-    "hourly/live.mjs",
-    "hourly/recognition-checkpoint.mjs",
-    "hourly/remote-recognition-worker.mjs",
-    "recognition-release-manifest.json"
+    "recognition-release-manifest.json",
+    "recognition/adopted.py",
+    "recognition/skin-core/long_image.py",
+    "recognition/skin-core/test_long_image.py"
   ],
-  "qualification": "52767007446",
-  "commit": "5f4cc2b8f17514da5f8c7f5c6645ed3c2cc268f3",
+  "qualification": "52803069713",
+  "commit": "8f945f700700b36ada9720e397d368966a293dd8",
   "branch": "qualify-8591-cpu-20261230",
-  "workflowHash": "3c9abc02ace4a85192c76a22d2e200dbc182c8c0c973fef404795fac11ad3c62"
+  "workflowHash": "06dc28cd984e8720d4b3fca27eb4a614fd7235055b78a3714d2920be5ec23cfd"
 }
