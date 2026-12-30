@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "before": "4274653e7748f4c674015590bcc4760a9d9e870134ce14a95d77e9f70b674a5f",
+  "after": "d967d96ffc4b4a2d310eae98d568ce9f180b1858d067cf6213b0aa811a507d5f",
+  "allowedChanges": [
+    "catalog/official_discovery.py",
+    "catalog/review_unknown.py",
+    "hourly/remote-recognition-worker.mjs",
+    "recognition-release-manifest.json",
+    "recognition/adopted.py",
+    "recognition/authority.mjs",
+    "recognition/catalog-evidence.mjs",
+    "recognition/cpu-review-assets.json",
+    "recognition/extract_cpu_assets.py",
+    "recognition/requirements-linux.txt",
+    "recognition/runtime.mjs",
+    "recognition/skin-core/catalog_review.py",
+    "recognition/skin-core/cpu_verifier.py",
+    "recognition/skin-core/hybrid.py",
+    "recognition/skin-core/multiscale_trial.py",
+    "resource-library/possible-resources.mjs"
+  ],
+  "qualification": "52713113956",
+  "commit": "64176151abf5188dfcb7c1b94f2066ed8563761b",
+  "branch": "qualify-8591-cpu-20261230",
+  "workflowHash": "62495c1f2364243db5db4de0908f8e2bdeeb9054cf563e7c4adde9b340f9b072"
+}

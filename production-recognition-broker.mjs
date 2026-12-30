@@ -1,3 +1,5 @@
+import path from 'node:path';
+import {cpuAssetContext} from './app/recognition/catalog-evidence.mjs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import assert from 'node:assert/strict';
@@ -49,7 +51,10 @@ try{
     ...(a.imageIndices??a.task.images.map((_,n)=>n+1)).map(n=>a.task.images[n-1].sha256),
     ...(a.resumeReference?[a.resumeReference.hash]:[])
   ])),saved=new Map();
-  await fs.writeFile('worker-plan.json',JSON.stringify({release:plan.release,executionPolicy:plan.executionPolicy,recognitionEndsAt:plan.recognitionEndsAt,assignments}));
+  const cpuLock=cpuAssetContext();
+  const cpuReviewAssets=cpuLock?path.resolve('app/recognition/cpu-review-assets'):null;
+  if(cpuReviewAssets)assert.equal(digest(await fs.readFile(path.join(cpuReviewAssets,'cpu-lock.json'))),cpuLock);
+  await fs.writeFile('worker-plan.json',JSON.stringify({release:plan.release,executionPolicy:plan.executionPolicy,recognitionEndsAt:plan.recognitionEndsAt,assignments,cpuReviewAssets}));
   const limit=Math.min(8*1024**3,Math.floor(os.totalmem()/2));memory=trackOwnedMemory({limitBytes:limit,rssLimitBytes:limit});
   const childEnv=Object.fromEntries(['PATH','HOME','LANG','SystemRoot','SYSTEMROOT','WINDIR','TEMP','TMP','RECOGNITION_PYTHON'].filter(k=>env[k]).map(k=>[k,env[k]]));
   const child=fork('./production-recognition-worker.mjs',[],{env:childEnv,stdio:['ignore','inherit','inherit','ipc']});
