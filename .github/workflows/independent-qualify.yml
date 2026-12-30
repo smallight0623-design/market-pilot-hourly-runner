@@ -8,6 +8,9 @@ on:
       model:
         required: true
         type: string
+      old_bank:
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
@@ -32,20 +35,26 @@ jobs:
         env:
           CASES_HASH: ${{ inputs.cases }}
           MODEL_HASH: ${{ inputs.model }}
+          OLD_BANK_HASH: ${{ inputs.old_bank }}
+          SHARD: ${{ matrix.shard }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
         run: |
           node --input-type=module <<'JS'
           import {downloadBundle} from './bootstrap.mjs'
-          for (const [output, sha] of [['cases.zip', process.env.CASES_HASH], ['model.zip', process.env.MODEL_HASH]]) {
+          const bundles = [['cases.zip', process.env.CASES_HASH], ['model.zip', process.env.MODEL_HASH]]
+          if (process.env.SHARD === '0') bundles.push(['old-bank.zip', process.env.OLD_BANK_HASH])
+          for (const [output, sha] of bundles) {
             await downloadBundle({...process.env, APPROVED_PACKAGE_SHA:sha}, {output})
           }
           JS
           python - <<'PY'
-          from pathlib import PurePosixPath
+          from pathlib import Path,PurePosixPath
           from zipfile import ZipFile
-          for file in ('cases.zip', 'model.zip'):
+          for file in ('cases.zip', 'model.zip', 'old-bank.zip'):
+              if not Path(file).exists():
+                  continue
               with ZipFile(file) as z:
                   for name in z.namelist():
                       p = PurePosixPath(name)
@@ -64,3 +73,8 @@ jobs:
           OMP_NUM_THREADS: '2'
           OPENBLAS_NUM_THREADS: '2'
         run: python -B -X utf8 cpu-integrated-replay.private.py --shard "$SHARD" --workers 10 --public-log
+
+      - name: Verify official discovery from the original photos
+        if: ${{ !cancelled() && matrix.shard == 0 }}
+        working-directory: qualification/work
+        run: python -B -X utf8 cpu-unknown-gate.private.py
