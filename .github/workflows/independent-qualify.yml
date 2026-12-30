@@ -173,6 +173,21 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_TRIAL_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_TRIAL_SECRET_ACCESS_KEY }}
 
+      - name: Test collection and publication on the sealed application
+        if: inputs.formal && matrix.shard == 7
+        working-directory: app
+        run: |
+          npm ci --prefix cloud-state --ignore-scripts --no-audit --no-fund
+          node --test --test-concurrency=2 cloud-state/*.test.mjs hourly/*.test.mjs scrapling/*.test.mjs scrappey/*.test.mjs cloud-trial/navigation-retry.test.mjs gifts/*.test.mjs alerts/*.test.mjs favorites/*.test.mjs resource-library/*.test.mjs facebook/*.test.mjs recognition/*.test.mjs visual-pattern/*.test.mjs > "$RUNNER_TEMP/cpu-suite.log" 2>&1 || { grep -E '^not ok [0-9]+' "$RUNNER_TEMP/cpu-suite.log" | cut -d' ' -f1-3; exit 1; }
+          grep -E '^# (tests|pass|fail) [0-9]+$' "$RUNNER_TEMP/cpu-suite.log"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const log=fs.readFileSync(process.env.RUNNER_TEMP+'/cpu-suite.log','utf8');
+          assert(Number(log.match(/^# tests (\d+)$/m)?.[1])>=880 && /^# fail 0$/m.test(log));
+          assert.equal(log.match(/^# tests (\d+)$/m)[1], log.match(/^# pass (\d+)$/m)[1]);
+          JS
+
       - name: Verify isolated catalog and original image package
         if: inputs.formal
         env:
