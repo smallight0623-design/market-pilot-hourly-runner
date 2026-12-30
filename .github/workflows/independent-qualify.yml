@@ -37,8 +37,8 @@ jobs:
           PACKAGE: ${{ inputs.model }}
           PHOTOS: ${{ inputs.cases }}
         run: |
-          test "$PACKAGE" = '1b379e79c206a345094d5d1509762b40292554026668dbbf1a96b4bf866ef117'
-          test "$PHOTOS" = '9881d267c14d70f7b7cec3b9180b848bfcced5c460dc2113f854d0d26aecdb32'
+          test "$PACKAGE" = '54b6cd2f1fb1db715df985c842982db5e858b84f1c0ff8e28eab12248c850434'
+          test "$PHOTOS" = 'e4cb0d2466e1f23c6f069b5394277e9e2c0ab4d083215038934b875efcf07f76'
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
