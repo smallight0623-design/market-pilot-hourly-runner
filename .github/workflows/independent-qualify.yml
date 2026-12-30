@@ -72,7 +72,7 @@ jobs:
           SHARD: ${{ matrix.shard }}
           OMP_NUM_THREADS: '2'
           OPENBLAS_NUM_THREADS: '2'
-        run: python -B -X utf8 cpu-integrated-replay.private.py --shard "$SHARD" --workers 10 --public-log
+        run: python -B -X utf8 cpu-integrated-replay.private.py --shard "$SHARD" --workers 10 --public-log --continue-review
 
       - name: Verify official discovery from the original photos
         if: ${{ !cancelled() && matrix.shard == 0 }}
