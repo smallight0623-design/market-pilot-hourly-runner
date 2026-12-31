@@ -1,15 +1,14 @@
 {
   "version": 1,
-  "before": "da552ea22ac5b493253084df84ca8df3437831724c8538bbd8d4a60c71ecaceb",
-  "after": "a78bd5bac8920c3dc9611767eabcdae21486174b72f300c49616dcfd32a85ea5",
+  "before": "a78bd5bac8920c3dc9611767eabcdae21486174b72f300c49616dcfd32a85ea5",
+  "after": "028be463b66d99d60f8229003ebc93a7a31b446d2676a076036107813f8a7f0f",
   "allowedChanges": [
-    "hourly/execution.mjs",
-    "hourly/hourly.test.mjs",
-    "hourly/runner.mjs",
-    "recognition-release-manifest.json"
+    "recognition-release-manifest.json",
+    "scrapling/list-recovery.mjs",
+    "scrapling/list-recovery.test.mjs"
   ],
-  "qualification": "52934926875",
-  "commit": "3aa79dbbb80707baf76f1be497a500eaadffb9f4",
+  "qualification": "52937744787",
+  "commit": "d11f9844fcaa8571127fb66a00659de93059612a",
   "branch": "qualify-8591-cpu-20261230",
-  "workflowHash": "4e7c2817edd0ca70f8df551685e07af5d063383266adeee2c3f18ef8e603d560"
+  "workflowHash": "c4c798c1bf9d2aa57e5eafb93492ca2f60db1b5bb5c85f98b5491a42c737db41"
 }
