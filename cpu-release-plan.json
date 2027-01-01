@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "before": "cdd3b817ff4f867a8096503a8f8557be6568abaf4ca6cf83ad1e5787d32e4331",
-  "after": "27e682d2fbb15484a4c3e728369dfbffb73d2f1fe7f1f7bb8924aafbd4c193a5",
+  "before": "27e682d2fbb15484a4c3e728369dfbffb73d2f1fe7f1f7bb8924aafbd4c193a5",
+  "after": "be881d494dfbe95b1469c22cb06679ba1346d957793014d3473b2c586b9edd20",
   "allowedChanges": [
     "hourly/half-hour-analysis.test.mjs",
     "hourly/live.mjs",
-    "hourly/main.mjs",
-    "hourly/remote-recognition-pool.mjs",
+    "hourly/remote-recognition-images.mjs",
+    "hourly/remote-recognition-pool.test.mjs",
     "hourly/runner.mjs",
-    "hourly/work-pool.mjs",
-    "recognition-release-manifest.json"
+    "recognition-release-manifest.json",
+    "recognition/runtime.mjs"
   ],
-  "qualification": "53124076203",
-  "commit": "89c3fda42f4142b6cf5d64ea36f19b5960903f95",
+  "qualification": "53172067510",
+  "commit": "13d26d454b425d02d296a4ce78ba410a7a238bad",
   "branch": "qualify-8591-cpu-20261230",
-  "workflowHash": "e63108b4ae88bc84bc70a71a0b55c9b651f7157c670c418d702c7099d08ecc0e"
+  "workflowHash": "0474e16436f2d215996d0b826413c4ce940789460752e7a6795b61c0d1ddf76e"
 }
