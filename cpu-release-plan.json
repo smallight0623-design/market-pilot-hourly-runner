@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "before": "0ffd080f9c42398ee14eba94fd7daded1192123d50ca7d1e230d62b94dcf2265",
-  "after": "1b20916375b8e7e3d3e508951aaa7fdd0f86e66c6973b11fd6e770540b6d1106",
+  "before": "1b20916375b8e7e3d3e508951aaa7fdd0f86e66c6973b11fd6e770540b6d1106",
+  "after": "f66d5929c1cc4f0f4119511082210e90de8d96f620582fc4460d7ada415ef5ef",
   "allowedChanges": [
-    "hourly/interleaved.test.mjs",
-    "hourly/live.mjs",
-    "hourly/remote-detail-pool.mjs",
-    "hourly/remote-detail-pool.test.mjs",
-    "hourly/runner.mjs",
-    "recognition-release-manifest.json"
+    "hourly/diagnostics.mjs",
+    "recognition-release-manifest.json",
+    "scrapling/live-reader.mjs",
+    "scrapling/retry-integration.test.mjs",
+    "scrapling/retry-policy.mjs",
+    "scrapling/retry-policy.test.mjs"
   ],
-  "qualification": "53315314276",
-  "commit": "606289963764e3ab6d967bb72b0a06d8df573932",
+  "qualification": "53333681423",
+  "commit": "cf1ebe5799e936265520ae22148e5489bfa90354",
   "branch": "qualify-8591-cpu-20261230",
-  "workflowHash": "59b2ce60a13ff523d325eb38fec9e3ebd558d80ab50401e8832e5d64ab32c673"
+  "workflowHash": "a86fd1674e49a6aabe0c88e016b294408d1e77526d3491d896c99bc1615174f5"
 }
